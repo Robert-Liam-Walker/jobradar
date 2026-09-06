@@ -1,0 +1,155 @@
+# jobradar configuration. Edit freely; comments explain each knob.
+
+profile:
+  resume_pdf: C:/Users/rober/OneDrive/Desktop/UIUC/Liam_Walker_Resume.pdf
+  # Free text the judge reads alongside the resume. Say what the resume can't.
+  about: |
+    Liam Walker, Houston TX. B.S. CS&E (Santa Clara, 2019). About 4 years of
+    industry experience: CGI Federal 2019-2021 (CI/CD, prod support on a $140M
+    Army program) and SAP 2021-2023 (technology consultant, Basis/infra work).
+    Currently a full-time online Master of Computer Science student at UIUC
+    (started Jan 2026, expected May 2027, 4.0 GPA), so the 2023-2026 gap is
+    grad school plus independent projects (Haskell interpreter, Python load
+    balancer, multi-DB Dash dashboard, several shipped side projects on AWS).
+    Strongest in Python, TypeScript, AWS, CI/CD, Linux, SQL/NoSQL. Comfortable
+    with C/C++ and Java. Not a frontend specialist, not a data scientist.
+  # What you actually want. The judge treats this as ground truth.
+  preferences: |
+    Looking for: Software Engineer (backend, platform, cloud, infrastructure),
+    DevOps / SRE / Site Reliability, Cloud Engineer, Systems Engineer,
+    Data/Platform Engineer. Mid-level (2-5 yrs) is the sweet spot; new-grad
+    and "Software Engineer II" roles are fine; Senior is OK only if the
+    requirements are realistic (5 years or less). Summer 2027 internships for
+    MS students are also welcome since I graduate May 2027.
+    Location: Houston TX (on-site or hybrid) or fully remote within the US.
+    Austin/Dallas are acceptable. No relocation outside Texas. US only.
+    Not interested in: Staff/Principal/Lead/Manager roles, frontend-only,
+    mobile-only, ML research, sales engineering, roles requiring an active
+    security clearance (TS/SCI), or roles requiring 8+ years.
+    Bonus: energy/industrial tech in Houston, developer tools, infra
+    companies, companies where SAP or federal experience is a plus.
+
+# Cheap rules that run BEFORE Claude so it only reads plausible postings.
+prefilter:
+  title_include:      # at least one must appear in the title (case-insensitive)
+    - software engineer
+    - software developer
+    - backend
+    - back-end
+    - platform engineer
+    - cloud engineer
+    - cloud
+    - devops
+    - dev ops
+    - site reliability
+    - sre
+    - infrastructure
+    - systems engineer
+    - full stack
+    - fullstack
+    - full-stack
+    - data engineer
+    - solutions engineer
+    - release engineer
+    - production engineer
+    - swe
+    - intern
+    - ai engineer
+    - forward deployed
+    - web developer
+    - application developer
+    - backend developer
+  title_exclude:      # any of these in the title -> skip
+    - staff
+    - principal
+    - director
+    - manager
+    - head of
+    - vp
+    - vice president
+    - chief
+    - architect
+    - "lead "
+    - " lead"
+    - frontend
+    - front-end
+    - front end
+    - ios
+    - android
+    - mobile
+    - designer
+    - recruiter
+    - sales
+    - account executive
+    - marketing
+    - product manager
+    - program manager
+    - research scientist
+    - machine learning researcher
+    - hardware
+    - firmware
+    - electrical
+    - mechanical
+    - civil
+    - " qa "
+    - quality assurance
+    - technician
+    - fellow
+    - phd
+  min_years_reject: 8          # "8+ years" in the posting -> skip
+  locations_ok:                # substring match on the location field = pass
+    - houston
+    - austin
+    - dallas
+    - texas
+    - ", tx"
+    - remote
+    - anywhere
+    - virtual
+  locations_reject: []         # explicit no-go substrings
+  # true: a location that does not match locations_ok (e.g. "San Jose, CA") is
+  # rejected unless the description says the role is remote. Set false if you
+  # are open to relocating; then those pass with a small score and the judge decides.
+  require_location_match: true
+  reject_non_us: true          # location names a non-US city/country and no US marker -> skip
+  keywords_bonus:              # each hit in the description adds points (capped)
+    - python
+    - typescript
+    - aws
+    - kubernetes
+    - docker
+    - terraform
+    - ci/cd
+    - jenkins
+    - github actions
+    - postgres
+    - kafka
+    - spark
+    - linux
+    - redis
+    - mongodb
+    - dynamodb
+    - lambda
+    - sql
+  min_score: 40                # jobs below this are never sent to the judge
+  max_age_days: 45             # ignore postings older than this
+
+judge:
+  backend: claude-cli          # claude-cli (uses your Claude Code login) | anthropic-api (needs ANTHROPIC_API_KEY)
+  cli_model: opus              # alias or full model name passed to `claude --model`
+  cli_effort: low              # low is plenty for reading postings
+  api_model: claude-opus-5
+  batch_size: 6                # postings per Claude call
+  parallel: 2                  # concurrent Claude calls
+  max_per_run: 120             # cap on postings judged per run
+  max_description_chars: 7000
+
+sources:
+  workday_queries: [software engineer, devops, site reliability, cloud engineer]
+  workday_max_pages: 3
+  hn: true
+  remotive: true
+  remoteok: true
+
+web:
+  port: 8765

@@ -1,0 +1,238 @@
+import argparse
+import json
+import logging
+import sys
+import webbrowser
+
+from rich.console import Console
+from rich.logging import RichHandler
+
+from . import db, pipeline, report
+from .config import COMPANIES_PATH, load_companies, load_config, save_companies
+from .profile import build_profile
+
+# Piped output (Task Scheduler log, `| tail`) gets an 80-col default that mangles the table; widen it.
+console = Console(width=None if sys.stdout.isatty() else 150)
+
+
+def cmd_fetch(a, cfg):
+    with db.connect() as con:
+        s = pipeline.fetch_all(cfg, con, set(a.source) if a.source else None)
+    console.print(f"[bold]fetched[/] {s['fetched']} postings from {s['boards']} boards, {s['new']} new"
+                  + (f", failed: {s['failed']}" if s["failed"] else ""))
+    return s
+
+
+def cmd_prefilter(a, cfg):
+    with db.connect() as con:
+        s = pipeline.prefilter_new(cfg, con, all_rows=a.all)
+    console.print(f"[bold]prefiltered[/] {s['scored']} postings, {s['passed']} passed")
+    return s
+
+
+def cmd_judge(a, cfg):
+    profile = build_profile(cfg)
+    with db.connect() as con:
+        s = pipeline.judge_pending(cfg, con, profile, limit=a.limit, ids=a.ids or None)
+    console.print(f"[bold]judged[/] {s['judged']}: [green]{s['apply']} apply[/], [yellow]{s['maybe']} maybe[/], {s['skip']} skip")
+    return s
+
+
+def cmd_report(a, cfg):
+    with db.connect() as con:
+        rows = report.shortlist(con, verdicts=("apply",) if a.apply_only else ("apply", "maybe"),
+                                include_handled=a.all, days=a.days)
+        path = report.write_html(rows)
+    report.print_table(rows, console)
+    console.print(f"html: {path}")
+    if a.open:
+        webbrowser.open(path)
+
+
+def cmd_run(a, cfg):
+    started = db.now()
+    f = cmd_fetch(a, cfg)
+    p = cmd_prefilter(argparse.Namespace(all=False), cfg)
+    j = cmd_judge(argparse.Namespace(limit=a.limit, ids=None), cfg)
+    with db.connect() as con:
+        rows = report.shortlist(con, days=1)
+        path = report.write_html(rows, {"fetched": f["fetched"], "new": f["new"], "judged": j["judged"]})
+        con.execute("INSERT INTO runs(started_at, finished_at, fetched, new, prefiltered, judged, apply, log) VALUES (?,?,?,?,?,?,?,?)",
+                    (started, db.now(), f["fetched"], f["new"], p["passed"], j["judged"], j["apply"], json.dumps(f["failed"])))
+    if rows:
+        report.print_table(rows, console, title="New verdicts this run")
+    console.print(f"report: {path}")
+    if a.open:
+        webbrowser.open(path)
+
+
+def cmd_status(a, cfg):
+    with db.connect() as con:
+        tot = con.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+        pf = con.execute("SELECT COUNT(*) FROM jobs WHERE prefilter_pass=1").fetchone()[0]
+        pend = con.execute("SELECT COUNT(*) FROM jobs WHERE prefilter_pass=1 AND verdict IS NULL").fetchone()[0]
+        v = dict(con.execute("SELECT verdict, COUNT(*) FROM jobs WHERE verdict IS NOT NULL GROUP BY verdict").fetchall())
+        st = dict(con.execute("SELECT status, COUNT(*) FROM jobs GROUP BY status").fetchall())
+        src = con.execute("SELECT source, COUNT(*) FROM jobs GROUP BY source ORDER BY 2 DESC").fetchall()
+        last = con.execute("SELECT * FROM runs ORDER BY id DESC LIMIT 1").fetchone()
+    console.print(f"postings: {tot} total, {pf} passed prefilter, {pend} awaiting judge")
+    console.print(f"verdicts: {v}   status: {st}")
+    console.print("sources: " + ", ".join(f"{s}={n}" for s, n in src))
+    if last:
+        console.print(f"last run: {last['started_at']} -> fetched {last['fetched']}, new {last['new']}, judged {last['judged']}, apply {last['apply']}")
+
+
+def cmd_show(a, cfg):
+    with db.connect() as con:
+        r = con.execute("SELECT * FROM jobs WHERE id=?", (a.id,)).fetchone()
+    if not r:
+        console.print("no such id"); return
+    r = dict(r)
+    for k in ("id", "company", "title", "location", "posted_at", "salary", "url", "source", "status",
+              "prefilter_score", "prefilter_reason", "verdict", "fit_score", "reasoning", "match_points",
+              "red_flags", "tailoring_tip", "judge_model"):
+        console.print(f"[bold]{k:16}[/] {r.get(k)}")
+    if a.full:
+        console.print("\n" + (r["description"] or ""))
+
+
+def cmd_mark(a, cfg):
+    with db.connect() as con:
+        for jid in a.ids:
+            con.execute("UPDATE jobs SET status=?, status_at=? WHERE id=?", (a.status, db.now(), jid))
+    console.print(f"marked {len(a.ids)} as {a.status}")
+
+
+def cmd_open(a, cfg):
+    with db.connect() as con:
+        for jid in a.ids:
+            r = con.execute("SELECT url FROM jobs WHERE id=?", (jid,)).fetchone()
+            if r:
+                webbrowser.open(r["url"])
+
+
+def cmd_companies(a, cfg):
+    comp = load_companies()
+    if a.action == "list":
+        for src, d in comp.items():
+            console.print(f"[bold]{src}[/] ({len(d)}): " + ", ".join(sorted(d)))
+        return
+    if a.action in ("add", "probe"):
+        src, slug = a.source, a.slug
+        from .sources import ashby, greenhouse, lever, workday
+        if src == "greenhouse":
+            jobs = greenhouse.fetch(slug)
+        elif src == "lever":
+            jobs = lever.fetch(slug)
+        elif src == "ashby":
+            jobs = ashby.fetch(slug)
+        elif src == "workday":
+            if not (a.wd and a.site):
+                console.print("workday needs --wd wdN --site SiteName"); return
+            jobs = workday.fetch(slug, a.wd, a.site, a.name or slug, ["software engineer"], 1)
+        else:
+            console.print("source must be greenhouse|lever|ashby|workday"); return
+        console.print(f"{src}:{slug} -> {len(jobs)} postings" + (f", e.g. {jobs[0].title!r} ({jobs[0].location})" if jobs else ""))
+        if a.action == "add" and jobs:
+            entry = {"name": a.name or slug}
+            if src == "workday":
+                entry.update({"wd": a.wd, "site": a.site})
+            comp.setdefault(src, {})[slug] = entry
+            save_companies(comp)
+            console.print(f"added to {COMPANIES_PATH}")
+        return
+    if a.action == "remove":
+        if comp.get(a.source, {}).pop(a.slug, None) is not None:
+            save_companies(comp); console.print("removed")
+        else:
+            console.print("not found")
+
+
+def cmd_web(a, cfg):
+    from .web import serve
+    port = a.port or cfg["web"]["port"]
+    console.print(f"dashboard: http://127.0.0.1:{port}  (Ctrl+C to stop)")
+    if a.open:
+        webbrowser.open(f"http://127.0.0.1:{port}")
+    serve(port)
+
+
+def cmd_schedule(a, cfg):
+    from . import schedule
+    if a.action == "install":
+        console.print(schedule.install(a.time))
+    elif a.action == "remove":
+        console.print(schedule.remove())
+    else:
+        console.print(schedule.status())
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="jobradar", description="Local job search engine: ATS APIs -> prefilter -> Claude verdicts.")
+    p.add_argument("-v", "--verbose", action="store_true")
+    sp = p.add_subparsers(dest="cmd", required=True)
+
+    s = sp.add_parser("run", help="fetch + prefilter + judge + report (the nightly job)")
+    s.add_argument("--source", nargs="*", help="restrict fetch to these sources")
+    s.add_argument("--limit", type=int, help="max postings to judge this run")
+    s.add_argument("--open", action="store_true", help="open the HTML report when done")
+    s.set_defaults(fn=cmd_run)
+
+    s = sp.add_parser("fetch", help="pull postings from all boards into the DB")
+    s.add_argument("--source", nargs="*", help="greenhouse lever ashby workday hn remotive remoteok")
+    s.set_defaults(fn=cmd_fetch)
+
+    s = sp.add_parser("prefilter", help="score unscored postings with the cheap rules")
+    s.add_argument("--all", action="store_true", help="re-score everything (after editing rules)")
+    s.set_defaults(fn=cmd_prefilter)
+
+    s = sp.add_parser("judge", help="have Claude read prefiltered postings")
+    s.add_argument("--limit", type=int)
+    s.add_argument("--ids", nargs="*", help="(re)judge specific job ids")
+    s.set_defaults(fn=cmd_judge)
+
+    s = sp.add_parser("report", help="print the shortlist and write data/report.html")
+    s.add_argument("--apply-only", action="store_true")
+    s.add_argument("--all", action="store_true", help="include applied/dismissed")
+    s.add_argument("--days", type=int, help="only verdicts from the last N days")
+    s.add_argument("--open", action="store_true")
+    s.set_defaults(fn=cmd_report)
+
+    s = sp.add_parser("status", help="DB counts and last run"); s.set_defaults(fn=cmd_status)
+    s = sp.add_parser("show", help="print one posting with its verdict")
+    s.add_argument("id"); s.add_argument("--full", action="store_true", help="include the full description")
+    s.set_defaults(fn=cmd_show)
+    s = sp.add_parser("mark", help="set status on postings")
+    s.add_argument("status", choices=["applied", "dismissed", "saved", "new"]); s.add_argument("ids", nargs="+")
+    s.set_defaults(fn=cmd_mark)
+    s = sp.add_parser("open", help="open posting URLs in the browser"); s.add_argument("ids", nargs="+"); s.set_defaults(fn=cmd_open)
+
+    s = sp.add_parser("companies", help="list/add/probe/remove company boards")
+    s.add_argument("action", choices=["list", "add", "probe", "remove"])
+    s.add_argument("source", nargs="?"); s.add_argument("slug", nargs="?")
+    s.add_argument("--name"); s.add_argument("--wd"); s.add_argument("--site")
+    s.set_defaults(fn=cmd_companies)
+
+    s = sp.add_parser("web", help="local dashboard"); s.add_argument("--port", type=int); s.add_argument("--open", action="store_true")
+    s.set_defaults(fn=cmd_web)
+
+    s = sp.add_parser("schedule", help="nightly Task Scheduler entry")
+    s.add_argument("action", choices=["install", "remove", "status"]); s.add_argument("--time", default="02:00")
+    s.set_defaults(fn=cmd_schedule)
+
+    a = p.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252; verdicts contain unicode
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO, format="%(message)s",
+                        handlers=[RichHandler(console=console, show_path=False, show_time=True, markup=False)])
+    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    logging.getLogger("werkzeug").setLevel(logging.WARNING)
+    cfg = load_config()
+    a.fn(a, cfg)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

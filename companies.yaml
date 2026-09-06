@@ -1,0 +1,166 @@
+# Company boards to pull from. Every entry here was probed and returned
+# postings on 2026-09-05. Add your own with
+#   python -m jobradar companies add greenhouse <slug>
+# (it probes the slug first) or edit by hand. `name` is what reports show.
+greenhouse:
+  affirm: {name: Affirm}
+  airbnb: {name: Airbnb}
+  akunacapital: {name: Akuna Capital}
+  alloy: {name: Alloy}
+  andurilindustries: {name: Anduril}
+  anthropic: {name: Anthropic}
+  apptronik: {name: Apptronik (Austin)}
+  asana: {name: Asana}
+  assemblyai: {name: AssemblyAI}
+  attentive: {name: Attentive}
+  axon: {name: Axon}
+  betterment: {name: Betterment}
+  brex: {name: Brex}
+  buildkite: {name: Buildkite}
+  carbon: {name: Carbon}
+  carta: {name: Carta}
+  checkr: {name: Checkr}
+  chime: {name: Chime}
+  circleci: {name: CircleCI}
+  cloudflare: {name: Cloudflare}
+  cockroachlabs: {name: Cockroach Labs}
+  coinbase: {name: Coinbase}
+  coreweave: {name: CoreWeave}
+  coursera: {name: Coursera}
+  cribl: {name: Cribl}
+  databricks: {name: Databricks}
+  datadog: {name: Datadog}
+  discord: {name: Discord}
+  dropbox: {name: Dropbox}
+  duolingo: {name: Duolingo}
+  elastic: {name: Elastic}
+  epicgames: {name: Epic Games}
+  faire: {name: Faire}
+  fastly: {name: Fastly}
+  fictiv: {name: Fictiv}
+  figma: {name: Figma}
+  fivetran: {name: Fivetran}
+  flexport: {name: Flexport}
+  flowtraders: {name: Flow Traders}
+  formlabs: {name: Formlabs}
+  gitlab: {name: GitLab}
+  grafanalabs: {name: Grafana Labs}
+  gusto: {name: Gusto}
+  honeycomb: {name: Honeycomb}
+  imc: {name: IMC Trading}
+  instacart: {name: Instacart}
+  intercom: {name: Intercom}
+  janestreet: {name: Jane Street}
+  jfrog: {name: JFrog}
+  jumptrading: {name: Jump Trading}
+  kodiak: {name: Kodiak Robotics}
+  lattice: {name: Lattice}
+  lucidmotors: {name: Lucid Motors}
+  lyft: {name: Lyft}
+  mercury: {name: Mercury}
+  mongodb: {name: MongoDB}
+  neuralink: {name: Neuralink}
+  newrelic: {name: New Relic}
+  nuro: {name: Nuro}
+  okta: {name: Okta}
+  pagerduty: {name: PagerDuty}
+  peloton: {name: Peloton}
+  pinterest: {name: Pinterest}
+  planetscale: {name: PlanetScale}
+  point72: {name: Point72}
+  postman: {name: Postman}
+  purestorage: {name: Pure Storage}
+  reddit: {name: Reddit}
+  relativity: {name: Relativity}
+  robinhood: {name: Robinhood}
+  roblox: {name: Roblox}
+  rocketlab: {name: Rocket Lab}
+  rubrik: {name: Rubrik}
+  samsara: {name: Samsara}
+  scaleai: {name: Scale AI}
+  sofi: {name: SoFi}
+  spacex: {name: SpaceX}
+  squarespace: {name: Squarespace}
+  stripe: {name: Stripe}
+  sumologic: {name: Sumo Logic}
+  tailscale: {name: Tailscale}
+  toast: {name: Toast}
+  togetherai: {name: Together AI}
+  twilio: {name: Twilio}
+  twitch: {name: Twitch}
+  udemy: {name: Udemy}
+  upstart: {name: Upstart}
+  vercel: {name: Vercel}
+  verkada: {name: Verkada}
+  virtu: {name: Virtu Financial}
+  waymo: {name: Waymo}
+  wayve: {name: Wayve}
+  xometry: {name: Xometry}
+  zscaler: {name: Zscaler}
+lever:
+  gopuff: {name: Gopuff}
+  palantir: {name: Palantir}
+  shieldai: {name: Shield AI}
+  spotify: {name: Spotify}
+  zoox: {name: Zoox}
+ashby:
+  1password: {name: 1Password}
+  airbyte: {name: Airbyte}
+  anrok: {name: Anrok}
+  applied: {name: Applied Intuition}
+  astronomer: {name: Astronomer}
+  benchling: {name: Benchling}
+  cerebras: {name: Cerebras}
+  clickhouse: {name: ClickHouse}
+  coder: {name: Coder}
+  cognition: {name: Cognition}
+  cursor: {name: Cursor}
+  deepgram: {name: Deepgram}
+  drata: {name: Drata}
+  elevenlabs: {name: ElevenLabs}
+  harvey: {name: Harvey}
+  headway: {name: Headway}
+  hex: {name: Hex}
+  linear: {name: Linear}
+  modal: {name: Modal}
+  notion: {name: Notion}
+  numeric: {name: Numeric}
+  openai: {name: OpenAI}
+  perplexity: {name: Perplexity}
+  poolside: {name: Poolside}
+  prefect: {name: Prefect}
+  railway: {name: Railway}
+  ramp: {name: Ramp}
+  render: {name: Render}
+  replit: {name: Replit}
+  rho: {name: Rho}
+  rula: {name: Rula}
+  saronic: {name: Saronic (Austin)}
+  secureframe: {name: Secureframe}
+  sierra: {name: Sierra}
+  skydio: {name: Skydio}
+  supabase: {name: Supabase}
+  talkiatry: {name: Talkiatry}
+  thinkingmachines: {name: Thinking Machines}
+  vanta: {name: Vanta}
+  watershed: {name: Watershed}
+  writer: {name: Writer}
+  zip: {name: Zip}
+# Workday: key is the tenant; each needs its wdN host and career-site name.
+workday:
+  hpe: {wd: wd5, site: Jobsathpe, name: Hewlett Packard Enterprise (Houston)}
+  chevron: {wd: wd5, site: jobs, name: Chevron (Houston)}
+  bakerhughes: {wd: wd5, site: BakerHughes, name: Baker Hughes (Houston)}
+  kbr: {wd: wd5, site: KBR_Careers, name: KBR (Houston)}
+  nvidia: {wd: wd5, site: NVIDIAExternalCareerSite, name: NVIDIA}
+  salesforce: {wd: wd12, site: External_Career_Site, name: Salesforce}
+  adobe: {wd: wd5, site: external_experienced, name: Adobe}
+  workday: {wd: wd5, site: Workday, name: Workday}
+  crowdstrike: {wd: wd5, site: crowdstrikecareers, name: CrowdStrike (Austin)}
+  paypal: {wd: wd1, site: jobs, name: PayPal}
+  ebay: {wd: wd5, site: apply, name: eBay}
+  broadcom: {wd: wd1, site: External_Career, name: Broadcom}
+  capitalone: {wd: wd12, site: Capital_One, name: Capital One}
+  target: {wd: wd5, site: targetcareers, name: Target}
+  homedepot: {wd: wd5, site: CareerDepot, name: Home Depot}
+  boeing: {wd: wd1, site: EXTERNAL_CAREERS, name: Boeing}
