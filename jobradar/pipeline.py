@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from . import db
 from .config import load_companies
 from .prefilter import score as prefilter_score
-from .sources import ashby, greenhouse, hn, lever, remote_boards, workday
+from .sources import ashby, greenhouse, hn, lever, newgrad_github, remote_boards, usajobs, workday
 
 log = logging.getLogger("jobradar")
 
@@ -37,6 +37,11 @@ def fetch_all(cfg: dict, con, only: set[str] | None = None) -> dict:
         tasks.append(("remotive", remote_boards.fetch_remotive))
     if want("remoteok") and scfg.get("remoteok"):
         tasks.append(("remoteok", remote_boards.fetch_remoteok))
+    if want("usajobs") and scfg.get("usajobs") and usajobs.configured():
+        tasks.append(("usajobs", lambda: usajobs.fetch(scfg["usajobs_series"], scfg["usajobs_locations"],
+                                                       scfg["usajobs_max_pages"])))
+    if want("newgrad") and scfg.get("newgrad"):
+        tasks.append(("newgrad", lambda: newgrad_github.fetch(scfg.get("newgrad_feeds"))))
 
     stats = {"boards": len(tasks), "fetched": 0, "new": 0, "failed": []}
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -83,23 +88,43 @@ def judge_pending(cfg: dict, con, profile: dict, limit: int | None = None, ids: 
                            "ORDER BY prefilter_score DESC, first_seen DESC LIMIT ?", (limit,)).fetchall()
     jobs = [dict(r) for r in rows]
     if not jobs:
-        return {"judged": 0, "apply": 0, "maybe": 0, "skip": 0}
+        return {"judged": 0, "apply": 0, "maybe": 0, "skip": 0, "requested": 0, "unjudged": 0,
+                "postings_failed": 0, "batches_failed": 0, "batches_skipped": 0,
+                "aborted": False, "last_error": ""}
     log.info("judging %d postings via %s (%d per call, %d parallel)", len(jobs), jcfg["backend"],
              jcfg["batch_size"], jcfg["parallel"])
     model = jcfg["cli_model"] if jcfg["backend"] == "claude-cli" else jcfg["api_model"]
 
-    def progress(n):
+    counts = {"judged": 0, "apply": 0, "maybe": 0, "skip": 0}
+
+    def persist(n, fresh):
+        """Write each batch as it lands. A long run that dies partway keeps the
+        verdicts it already paid for, and a rerun picks up the rest."""
+        for v in fresh:
+            con.execute(
+                "UPDATE jobs SET verdict=?, fit_score=?, reasoning=?, match_points=?, red_flags=?, "
+                "tailoring_tip=?, judged_at=?, judge_model=? WHERE id=?",
+                (v["verdict"], int(v["fit_score"]), v["reasoning"], json.dumps(v.get("match_points", [])),
+                 json.dumps(v.get("red_flags", [])), v.get("tailoring_tip", ""), db.now(), model, v["id"]))
+            counts["judged"] += 1
+            counts[v["verdict"]] = counts.get(v["verdict"], 0) + 1
+        con.commit()
         log.info("  ...%d/%d verdicts", n, len(jobs))
 
-    verdicts = judge(profile, jobs, jcfg, on_batch=progress)
-    counts = {"judged": 0, "apply": 0, "maybe": 0, "skip": 0}
-    for jid, v in verdicts.items():
-        con.execute(
-            "UPDATE jobs SET verdict=?, fit_score=?, reasoning=?, match_points=?, red_flags=?, tailoring_tip=?, "
-            "judged_at=?, judge_model=? WHERE id=?",
-            (v["verdict"], int(v["fit_score"]), v["reasoning"], json.dumps(v.get("match_points", [])),
-             json.dumps(v.get("red_flags", [])), v.get("tailoring_tip", ""), db.now(), model, jid))
-        counts["judged"] += 1
-        counts[v["verdict"]] = counts.get(v["verdict"], 0) + 1
-    con.commit()
+    st = judge(profile, jobs, jcfg, on_batch=persist)
+    lost = st["postings_failed"] + st["postings_skipped"] + st["postings_dropped"]
+    counts.update({
+        "requested": len(jobs),
+        "unjudged": len(jobs) - counts["judged"],
+        "postings_failed": lost,
+        "batches_failed": st["batches_failed"],
+        "batches_skipped": st["batches_skipped"],
+        "aborted": st["aborted"],
+        "last_error": st["last_error"],
+    })
+    if lost:
+        log.error("%d of %d postings went unjudged (%d failed batches, %d skipped after abort, "
+                  "%d dropped by short batches). They keep verdict=NULL, so rerunning judge "
+                  "picks them up.", lost, len(jobs), st["batches_failed"], st["batches_skipped"],
+                  st["postings_dropped"])
     return counts

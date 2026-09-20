@@ -32,7 +32,16 @@ DEFAULTS = {
         "max_per_run": 120,
         "max_description_chars": 7000,
     },
-    "sources": {"workday_queries": ["software engineer"], "workday_max_pages": 3, "hn": True, "remotive": True, "remoteok": True},
+    "sources": {
+        "workday_queries": ["software engineer"], "workday_max_pages": 3,
+        "hn": True, "remotive": True, "remoteok": True,
+        "usajobs": True,
+        "usajobs_series": ["2210", "0854", "1550"],
+        "usajobs_locations": [],
+        "usajobs_max_pages": 5,
+        "newgrad": True,
+        "newgrad_feeds": ["newgrad", "intern2027", "intern2027b"],
+    },
     "web": {"port": 8765},
 }
 
@@ -44,7 +53,22 @@ def _merge(base, over):
     return out
 
 
+def load_dotenv() -> None:
+    """Read ROOT/.env into os.environ (API keys live there; it is git-ignored).
+    Real environment variables always win."""
+    p = ROOT / ".env"
+    if not p.exists():
+        return
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 def load_config() -> dict:
+    load_dotenv()
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.exists() else {}
     return _merge(DEFAULTS, cfg)
 

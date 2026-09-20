@@ -31,7 +31,7 @@ header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:6px} pre{white-space:pre-wrap;font:13px/1.4 ui-monospace,Consolas,monospace;color:#c9d1d9;background:#0b0d11;padding:10px;border-radius:6px;max-height:420px;overflow:auto}
 @media(max-width:640px){.cols{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>jobradar <small>{{ counts.apply }} apply · {{ counts.maybe }} maybe · {{ counts.skip }} skip · {{ counts.unjudged }} unjudged · {{ counts.total }} total</small></h1>
+<h1>jobradar <small id="counts">{{ counts.apply }} apply · {{ counts.maybe }} maybe · {{ counts.skip }} skip · {{ counts.unjudged }} unjudged · {{ counts.total }} total</small></h1>
 <form class="f" method="get">
   <select name="verdict"><option value="">apply+maybe</option>{% for v in ['apply','maybe','skip'] %}<option value="{{v}}" {{ 'selected' if v==f.verdict }}>{{v}}</option>{% endfor %}<option value="all" {{ 'selected' if f.verdict=='all' }}>all judged</option></select>
   <select name="status"><option value="new" {{ 'selected' if f.status=='new' }}>new</option><option value="saved" {{ 'selected' if f.status=='saved' }}>saved</option><option value="applied" {{ 'selected' if f.status=='applied' }}>applied</option><option value="dismissed" {{ 'selected' if f.status=='dismissed' }}>dismissed</option><option value="" {{ 'selected' if f.status=='' }}>any status</option></select>
@@ -40,7 +40,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:6px} p
   <button>filter</button>
 </form>
 {% for r in rows %}
-<article class="card {{ r.verdict }} {{ r.status }}">
+<article class="card {{ r.verdict }} {{ r.status }}" id="job-{{ r.id }}">
   <header>
     <span class="badge {{ r.verdict }}">{{ r.verdict }}</span><span class="fit">{{ r.fit_score }}</span>
     <a class="title" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>
@@ -60,7 +60,61 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:6px} p
   </form>
 </article>
 {% else %}<p class="meta">nothing matches these filters.</p>{% endfor %}
-</main></body></html>"""
+</main>
+{% raw %}<script>
+// Mark applied/saved/dismissed/reset without reloading, so the page keeps its
+// scroll position. Without JS the form posts normally and the server redirects.
+document.addEventListener("submit", function (e) {
+  var form = e.target.closest("form.acts");
+  if (!form) return;
+  e.preventDefault();
+  var st = (e.submitter && e.submitter.value) || "new";
+  var buttons = form.querySelectorAll("button");
+  buttons.forEach(function (b) { b.disabled = true; });
+  fetch(form.action, {
+    method: "POST",
+    headers: { "X-Requested-With": "fetch" },
+    body: new URLSearchParams({ status: st })
+  }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (d) {
+    var card = form.closest("article.card");
+    card.classList.remove("applied", "dismissed", "saved");
+    if (d.status !== "new") card.classList.add(d.status);
+    var pill = card.querySelector("header .st");
+    if (d.status === "new") {
+      if (pill) pill.remove();
+    } else {
+      if (!pill) {
+        pill = document.createElement("span");
+        pill.className = "st";
+        card.querySelector("header").appendChild(pill);
+      }
+      pill.textContent = d.status;
+    }
+    var c = document.getElementById("counts");
+    if (c && d.counts) {
+      c.textContent = d.counts.apply + " apply · " + d.counts.maybe + " maybe · " +
+        d.counts.skip + " skip · " + d.counts.unjudged + " unjudged · " +
+        d.counts.total + " total";
+    }
+    buttons.forEach(function (b) { b.disabled = false; });
+  }).catch(function () {
+    buttons.forEach(function (b) { b.disabled = false; });
+    form.submit();
+  });
+});
+</script>{% endraw %}
+</body></html>"""
+
+
+def _counts(con) -> dict:
+    c = {k: con.execute("SELECT COUNT(*) FROM jobs WHERE verdict=? AND status='new'", (k,)).fetchone()[0]
+         for k in ("apply", "maybe", "skip")}
+    c["unjudged"] = con.execute("SELECT COUNT(*) FROM jobs WHERE prefilter_pass=1 AND verdict IS NULL").fetchone()[0]
+    c["total"] = con.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+    return c
 
 
 def create_app() -> Flask:
@@ -86,9 +140,7 @@ def create_app() -> Flask:
         with db.connect() as con:
             rows = [dict(r) for r in con.execute(
                 f"SELECT * FROM jobs WHERE {' AND '.join(where)} ORDER BY CASE verdict WHEN 'apply' THEN 0 WHEN 'maybe' THEN 1 ELSE 2 END, fit_score DESC, judged_at DESC LIMIT 300", args)]
-            counts = {k: con.execute(f"SELECT COUNT(*) FROM jobs WHERE verdict='{k}' AND status='new'").fetchone()[0] for k in ("apply", "maybe", "skip")}
-            counts["unjudged"] = con.execute("SELECT COUNT(*) FROM jobs WHERE prefilter_pass=1 AND verdict IS NULL").fetchone()[0]
-            counts["total"] = con.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+            counts = _counts(con)
         for r in rows:
             r["mp"] = json.loads(r.get("match_points") or "[]")
             r["rf"] = json.loads(r.get("red_flags") or "[]")
@@ -101,6 +153,9 @@ def create_app() -> Flask:
             return "bad status", 400
         with db.connect() as con:
             con.execute("UPDATE jobs SET status=?, status_at=? WHERE id=?", (st, db.now(), jid))
+            counts = _counts(con)
+        if request.headers.get("X-Requested-With") == "fetch":
+            return {"status": st, "counts": counts}
         return redirect(url_for("index") + "?" + request.query_string.decode())
 
     return app

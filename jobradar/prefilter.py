@@ -37,6 +37,7 @@ US_STATE_NAMES = ["alabama", "alaska", "arizona", "arkansas", "california", "col
                   "irvine", "san diego", "oakland", "berkeley", "reston", "arlington", "mclean", "bethesda",
                   "washington dc", "washington, d.c."]
 REMOTE_DESC_RE = re.compile(r"\b(fully remote|remote[- ](first|friendly|ok|eligible|position|role|work)|100% remote|work from (home|anywhere)|remote \(us|remote - us|us[- ]remote|remote within the (us|united states))\b", re.I)
+CATEGORY_RE = re.compile(r"^Category:\s*(.+)$", re.I | re.M)
 YEARS_RE = re.compile(r"(\d{1,2})\s*\+?\s*(?:-|to|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)[^.\n]{0,40}?experience", re.I)
 
 
@@ -69,11 +70,45 @@ def score(job: dict, rules: dict) -> tuple[int, bool, str]:
     if age is not None and age > rules["max_age_days"]:
         return 0, False, f"stale ({age}d old)"
 
+    # Community new-grad feeds label each listing with a discipline. That is a
+    # far cleaner signal than the title ("Summer 2027 Engineering Intern" says
+    # nothing), so reject the disciplines outright when the label is present.
+    cm = CATEGORY_RE.search(job.get("description") or "")
+    if cm:
+        cat = cm.group(1).strip().lower()
+        # The label is maintainer-applied and sometimes wrong ("Software
+        # Engineer New Grad" filed under Hardware), so a target-track title
+        # overrides it: the title is the more reliable of the two signals.
+        on_track = any(k.lower() in title for k in rules.get("title_priority", []))
+        if not on_track and any(c.lower() == cat for c in rules.get("category_reject", [])):
+            return 0, False, f"category rejected ({cat})"
+
     inc = [k for k in rules["title_include"] if k.lower() in title]
     if rules["title_include"] and not inc:
         return 0, False, "title not in target list"
     pts += 40
     reasons.append(f"title:{inc[0]}")
+
+    # Two-track ranking: cloud/SRE/infra titles are what the candidate is
+    # competitive for, pure-SWE titles are reaches. Both pass, but the bonus and
+    # penalty sort the target track to the front of the judge queue.
+    prio = [k for k in rules.get("title_priority", []) if k.lower() in title]
+    reach = [k for k in rules.get("title_reach", []) if k.lower() in title]
+    if prio:
+        pts += rules.get("title_priority_bonus", 20)
+        reasons.append(f"track:target({prio[0].strip()})")
+    elif reach:
+        pts -= rules.get("title_reach_penalty", 25)
+        reasons.append(f"track:reach({reach[0].strip()})")
+        # Senior on top of a reach title: ~1.5 years of software engineering
+        # against a senior SWE bar. Measured over 81 judged postings this
+        # produced zero apply and zero maybe verdicts, so it is a reject, not a
+        # penalty. Set title_reach_senior_reject: false to go back to scoring.
+        if any(k.lower() in title for k in rules.get("title_senior_terms", [])):
+            if rules.get("title_reach_senior_reject", True):
+                return 0, False, "senior title on the reach track"
+            pts -= rules.get("title_senior_penalty", 15)
+            reasons.append("reach:senior")
 
     exc = [k for k in rules["title_exclude"] if k.lower() in title]
     if exc:
@@ -90,7 +125,13 @@ def score(job: dict, rules: dict) -> tuple[int, bool, str]:
     if non_us and not looks_us and rules["reject_non_us"]:
         # "Remote - Poland" and the Ashby isRemote flag on an India office both land here
         return 0, False, f"non-US location ({loc[:40]})"
-    if ok:
+    flat = rules.get("location_points_flat")
+    if flat is not None:
+        # Location is not a preference any more: everything that survived the
+        # non-US check scores the same, so the queue is ordered by fit alone.
+        pts += int(flat)
+        reasons.append("loc:any-us")
+    elif ok:
         pts += 25
         reasons.append(f"loc:{ok[0].strip()}")
     elif job.get("remote"):

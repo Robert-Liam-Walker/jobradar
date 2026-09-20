@@ -34,7 +34,14 @@ def cmd_judge(a, cfg):
     profile = build_profile(cfg)
     with db.connect() as con:
         s = pipeline.judge_pending(cfg, con, profile, limit=a.limit, ids=a.ids or None)
-    console.print(f"[bold]judged[/] {s['judged']}: [green]{s['apply']} apply[/], [yellow]{s['maybe']} maybe[/], {s['skip']} skip")
+    console.print(f"[bold]judged[/] {s['judged']}/{s.get('requested', s['judged'])}: "
+                  f"[green]{s['apply']} apply[/], [yellow]{s['maybe']} maybe[/], {s['skip']} skip")
+    if s.get("postings_failed"):
+        console.print(f"[bold red]INCOMPLETE[/] {s['postings_failed']} postings unjudged across "
+                      f"{s.get('batches_failed', 0)} failed batches"
+                      + (" (aborted early)" if s.get("aborted") else "")
+                      + f"; last error: {s.get('last_error') or 'unknown'}")
+        console.print("they still have verdict=NULL - rerun `judge` to pick them up")
     return s
 
 
@@ -64,6 +71,7 @@ def cmd_run(a, cfg):
     console.print(f"report: {path}")
     if a.open:
         webbrowser.open(path)
+    return j
 
 
 def cmd_status(a, cfg):
@@ -231,7 +239,12 @@ def main(argv=None):
     logging.getLogger("urllib3").setLevel(logging.WARNING)
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
     cfg = load_config()
-    a.fn(a, cfg)
+    s = a.fn(a, cfg)
+    # A run that silently drops postings must not look like a clean run: the
+    # nightly scheduled task and any wrapper script key off the exit code.
+    if isinstance(s, dict) and s.get("postings_failed"):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

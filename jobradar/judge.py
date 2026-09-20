@@ -11,6 +11,7 @@ import logging
 import os
 import subprocess
 import textwrap
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from .textutil import truncate
@@ -49,17 +50,41 @@ SYSTEM = textwrap.dedent("""\
 
     Verdicts:
       apply  - the candidate plausibly gets an interview: meets most hard
-               requirements (years, core stack, degree), the seniority is right,
-               and the location/remote policy fits the stated preferences.
+               requirements (years, core stack, degree) and the seniority is right.
       maybe  - borderline: one real gap, or the posting is too vague to tell.
       skip   - clear mismatch on seniority, location, stack, clearance, or role type.
 
     Be calibrated and a little strict. Most postings are a skip; a typical batch
-    has zero to two applies. Never mark apply for a role whose location or
-    remote policy violates the preferences, however good the fit. Treat years
-    of experience literally: the candidate has roughly four years of industry
-    work plus an in-progress MS. A "5+ years" requirement is a maybe at best;
-    "8+" is a skip. Do not assume citizenship, visa status, or clearance.
+    has zero to two applies. Do not assume citizenship, visa status, or clearance.
+
+    Location is NOT a screening criterion. The candidate will work anywhere in
+    the United States, on-site or remote, and will relocate. Judge only what the
+    employer's posting actually says about the job itself. Specifically:
+      - Never downgrade a verdict because of the city, state, or commute, and
+        never list the location as a red flag.
+      - Do not infer an unstated preference for a local candidate. Employers
+        often want someone already nearby without saying so; that is their
+        problem to raise, not a reason to screen the posting out here.
+      - A stated on-site requirement, a return-to-office policy, or "no
+        relocation assistance" is not a blocker either.
+      - The only location fact that still matters is the country: a role based
+        outside the United States is a skip.
+
+    Count experience the way a recruiter will, not the way the resume's job
+    titles read. The <about_candidate> block says how many years of each KIND of
+    work the candidate actually has; use those numbers. Never credit total
+    industry years against a requirement for years of a specific discipline: a
+    posting asking for N years of software engineering must be measured against
+    the candidate's software engineering years alone. A requirement the
+    candidate misses by a year is a maybe; missing it by two or more is a skip.
+
+    The preferences name a target track and a reach track. Target-track roles
+    are what the candidate is genuinely competitive for; judge them on their
+    merits and this is where applies should come from. Reach-track roles are a
+    stretch: they can earn a maybe when the posting is really open to the
+    candidate's level, but use the word "reach" in the reasoning and list the
+    experience gap in red_flags. Only mark a reach-track posting apply when its
+    stated requirements match the candidate's real years of that kind of work.
 
     fit_score is 0-100 for how well the candidate matches the requirements
     (independent of the preference constraints). reasoning is 2-4 concrete
@@ -99,6 +124,28 @@ def _user_prompt(profile: dict, jobs: list[dict], max_chars: int) -> str:
     )
 
 
+# --- backend failures ------------------------------------------------------
+
+class CliFailure(RuntimeError):
+    """The backend itself failed, not this particular batch.
+
+    A usage limit, an expired login or a bad model name makes every following
+    call fail the same way, so these are counted separately from a batch that
+    merely came back unparseable: enough of them in a row aborts the run.
+    """
+
+
+def _proc_output(r) -> str:
+    """Usage-limit and auth errors come back on stdout, so an error message
+    built from stderr alone is empty exactly when it matters most."""
+    parts = []
+    if r.stderr and r.stderr.strip():
+        parts.append("stderr: " + r.stderr.strip())
+    if r.stdout and r.stdout.strip():
+        parts.append("stdout: " + r.stdout.strip())
+    return " | ".join(parts)[-800:] if parts else "(no output on stdout or stderr)"
+
+
 # --- backend: claude-cli ---------------------------------------------------
 
 def _judge_batch_cli(profile, jobs, jcfg) -> list[dict]:
@@ -108,11 +155,19 @@ def _judge_batch_cli(profile, jobs, jcfg) -> list[dict]:
            "--system-prompt", SYSTEM, "--model", jcfg["cli_model"], "--effort", jcfg["cli_effort"],
            "--tools", "", "--no-session-persistence"]
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}  # allow nesting inside a Claude Code session
-    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                       shell=True, env=env, timeout=600)
+    try:
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                           shell=True, env=env, timeout=600)
+    except subprocess.TimeoutExpired as e:
+        raise CliFailure("claude timed out after 600s") from e
     if r.returncode != 0:
-        raise RuntimeError(f"claude exited {r.returncode}: {r.stderr[-800:]}")
-    out = json.loads(r.stdout)
+        raise CliFailure(f"claude exited {r.returncode}: {_proc_output(r)}")
+    try:
+        out = json.loads(r.stdout)
+    except json.JSONDecodeError as e:
+        # Not a batch problem: the CLI printed something that isn't the JSON
+        # envelope at all (a login prompt, an update notice, a limit message).
+        raise CliFailure(f"claude returned unparseable output: {_proc_output(r)}") from e
     data = out.get("structured_output")
     if data is None:
         data = json.loads(out.get("result", "{}"))
@@ -126,15 +181,24 @@ def _judge_batch_api(profile, jobs, jcfg) -> list[dict]:
     client = anthropic.Anthropic()
     # Server-side refusal fallbacks are enabled by default for Opus 5 (safety
     # classifier declines re-run on a fallback model inside the same call).
-    resp = client.beta.messages.create(
-        model=jcfg["api_model"],
-        max_tokens=16000,
-        system=SYSTEM,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": VERDICT_SCHEMA}},
-        messages=[{"role": "user", "content": _user_prompt(profile, jobs, jcfg["max_description_chars"])}],
-    )
+    try:
+        resp = client.beta.messages.create(
+            model=jcfg["api_model"],
+            max_tokens=16000,
+            system=SYSTEM,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": VERDICT_SCHEMA}},
+            messages=[{"role": "user", "content": _user_prompt(profile, jobs, jcfg["max_description_chars"])}],
+        )
+    except anthropic.APIStatusError as e:
+        # Auth, rate limit and overload are account-wide; every following batch
+        # hits the same wall, so they abort the run rather than retry forever.
+        if e.status_code in (401, 403, 429, 529):
+            raise CliFailure(f"anthropic API {e.status_code}: {str(e)[-400:]}") from e
+        raise
+    except (anthropic.APIConnectionError, anthropic.AuthenticationError) as e:
+        raise CliFailure(f"anthropic API unreachable: {str(e)[-400:]}") from e
     if resp.stop_reason == "refusal":
         raise RuntimeError("model refused the batch")
     text = next(b.text for b in resp.content if b.type == "text")
@@ -143,28 +207,99 @@ def _judge_batch_api(profile, jobs, jcfg) -> list[dict]:
 
 BACKENDS = {"claude-cli": _judge_batch_cli, "anthropic-api": _judge_batch_api}
 
+# Backend-level failures in a row before the run gives up. Two is within
+# the noise of a flaky call; three means the login or the model is gone.
+ABORT_AFTER = 3
 
-def judge(profile: dict, jobs: list[dict], jcfg: dict, on_batch=None) -> dict[str, dict]:
-    """Judge jobs in batches. Returns {job_id: verdict_dict}. Failed batches are
-    logged and skipped so a nightly run never dies on one bad call."""
+
+def judge(profile: dict, jobs: list[dict], jcfg: dict, on_batch=None) -> dict:
+    """Judge jobs in batches. Returns a stats dict (see keys below).
+
+    A batch that comes back bad is logged and skipped so a nightly run never
+    dies on one posting. A backend that is down is different: when
+    ABORT_AFTER batches in a row fail at the backend level (usage limit,
+    expired login, bad model) the run stops launching batches instead of
+    firing hundreds of calls that will all fail identically. The caller gets
+    the counts it needs to report an incomplete run and exit non-zero.
+
+    on_batch(total_so_far, new_verdicts) is called on the calling thread as each
+    batch lands, so the caller can persist incrementally instead of holding a
+    whole run in memory."""
     fn = BACKENDS[jcfg["backend"]]
     bs = max(1, int(jcfg["batch_size"]))
     batches = [jobs[i:i + bs] for i in range(0, len(jobs), bs)]
     results: dict[str, dict] = {}
     valid_ids = {j["id"] for j in jobs}
+    abort = threading.Event()
+
+    stats = {
+        "batches": len(batches), "batches_ok": 0, "batches_failed": 0, "batches_skipped": 0,
+        "batches_short": 0, "postings_failed": 0, "postings_skipped": 0, "postings_dropped": 0,
+        "aborted": False, "last_error": "",
+    }
+
+    lock = threading.Lock()
+    streak = [0]  # consecutive backend failures, in completion order
+
+    def note_backend_failure(err: str) -> None:
+        """Trip the abort from the worker thread. Doing this in the ordered
+        consumer instead let the workers race ahead during a real outage: 16
+        batches failed before a 3-failure threshold was noticed, because a
+        failing call returns in 0.3s and the consumer only sees them in order."""
+        with lock:
+            streak[0] += 1
+            if streak[0] >= ABORT_AFTER and not abort.is_set():
+                abort.set()
+                stats["aborted"] = True
+                log.error("%d backend failures in a row - aborting before the remaining "
+                          "batches burn the same way. Last error: %s", streak[0], err)
 
     def run(batch):
+        ids = [j["id"] for j in batch]
+        if abort.is_set():  # a doomed batch: don't pay for the call
+            return "skipped", ids, [], ""
         try:
-            return fn(profile, batch, jcfg)
+            verdicts = fn(profile, batch, jcfg)
+        except CliFailure as e:
+            log.error("judge batch failed at the backend (%d postings): %s", len(ids), e)
+            note_backend_failure(str(e))
+            return "backend-failed", ids, [], str(e)
         except Exception as e:  # noqa: BLE001
-            log.error("judge batch failed (%s): %s", [j["id"] for j in batch], e)
-            return []
+            log.error("judge batch failed (%s): %s", ids, e)
+            with lock:
+                streak[0] = 0  # a bad batch is not evidence the backend is down
+            return "failed", ids, [], str(e)
+        with lock:
+            streak[0] = 0
+        return "ok", ids, verdicts, ""
 
     with ThreadPoolExecutor(max_workers=max(1, int(jcfg["parallel"]))) as ex:
-        for verdicts in ex.map(run, batches):
-            for v in verdicts:
-                if v.get("id") in valid_ids:
-                    results[v["id"]] = v
+        for status, ids, verdicts, err in ex.map(run, batches):
+            if status == "skipped":
+                stats["batches_skipped"] += 1
+                stats["postings_skipped"] += len(ids)
+                continue
+            if status == "ok":
+                stats["batches_ok"] += 1
+            else:
+                stats["batches_failed"] += 1
+                stats["postings_failed"] += len(ids)
+                stats["last_error"] = err
+                continue
+            fresh = [v for v in verdicts if v.get("id") in valid_ids and v["id"] not in results]
+            for v in fresh:
+                results[v["id"]] = v
+            # A batch can succeed and still come back short - the model returns
+            # five verdicts for six postings. Those ids keep verdict=NULL, so
+            # they have to be counted as lost or the run looks complete.
+            dropped = [i for i in ids if i not in results]
+            if dropped:
+                stats["batches_short"] += 1
+                stats["postings_dropped"] += len(dropped)
+                log.warning("batch returned %d verdicts for %d postings; no verdict for %s",
+                            len(ids) - len(dropped), len(ids), dropped)
             if on_batch:
-                on_batch(len(results))
-    return results
+                on_batch(len(results), fresh)
+
+    stats["verdicts"] = results
+    return stats

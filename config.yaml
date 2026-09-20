@@ -2,63 +2,272 @@
 
 profile:
   resume_pdf: C:/Users/rober/OneDrive/Desktop/UIUC/Liam_Walker_Resume.pdf
-  # Free text the judge reads alongside the resume. Say what the resume can't.
+  # Free text the judge reads alongside the resume. Say what the resume cannot.
   about: |
-    Liam Walker, Houston TX. B.S. CS&E (Santa Clara, 2019). About 4 years of
-    industry experience: CGI Federal 2019-2021 (CI/CD, prod support on a $140M
-    Army program) and SAP 2021-2023 (technology consultant, Basis/infra work).
-    Currently a full-time online Master of Computer Science student at UIUC
-    (started Jan 2026, expected May 2027, 4.0 GPA), so the 2023-2026 gap is
-    grad school plus independent projects (Haskell interpreter, Python load
+    Liam Walker, Houston TX. B.S. CS&E (Santa Clara, 2019). Currently a
+    full-time online Master of Computer Science student at UIUC (Jan 2026 to
+    May 2027, 4.0 GPA, cloud-heavy coursework), so the 2023-2026 gap is grad
+    school plus independent projects (Haskell interpreter, Python load
     balancer, multi-DB Dash dashboard, several shipped side projects on AWS).
-    Strongest in Python, TypeScript, AWS, CI/CD, Linux, SQL/NoSQL. Comfortable
-    with C/C++ and Java. Not a frontend specialist, not a data scientist.
+
+    Read the experience carefully, because the job titles oversell the software
+    engineering:
+      - SLB, summer 2018: Software Engineer Intern, about 3 months, mobile app
+        in C#/Xamarin. This is the only pure software engineering job held.
+      - CGI Federal, Sept 2019 to Mar 2021 (about 18 months): titled
+        "Consultant Software Engineer", but the work was roughly 30-40% writing
+        code and 60-70% build/release and production support. Root-caused build
+        failures and production outages on a $140M Army program, wrote CI/CD
+        pipelines in Groovy dispatching to shell and PowerShell across Linux
+        and Windows.
+      - SAP, July 2021 to Sept 2023 (about 2 years): Technology Consultant, not
+        an engineer. SAP Basis and infrastructure work: transport management
+        across Dev/QA/Prod, a Fiori hub-to-embedded redeployment, hyperscaler
+        demand coordination across AWS, GCP and Azure.
+
+    Net: about 4 years of industry experience, but only about 1.5 years of it
+    is actual software engineering. For software engineering roles he is an
+    entry-level candidate, and a recruiter comparing him against engineers with
+    4 years of real backend work will see that immediately. Do not credit the
+    full 4 years against a software engineering requirement.
+
+    For cloud, SRE, DevOps, platform, systems and release engineering roles the
+    same 4 years counts almost in full, because CI/CD, build and release,
+    production incident response, Linux and Windows environments, and
+    multi-cloud work is exactly what those postings ask for. That is the track
+    to target.
+
+    The single strongest story on the resume is enterprise application and
+    production support: owning an application in production, triaging incidents,
+    separating code regressions from environment and package drift, running
+    transports and releases across Dev/QA/Prod, and coordinating with vendors.
+    That is CGI Federal and SAP Basis work described in the language enterprise
+    IT postings actually use, and it needs no seniority stretch at all.
+
+    Strongest in AWS, CI/CD, Linux, Python, SQL/NoSQL, and production support.
+    Working knowledge of TypeScript, C/C++, Java, Spark, Kafka. Not a frontend
+    specialist, not a data scientist, not a 4-year backend engineer.
   # What you actually want. The judge treats this as ground truth.
   preferences: |
-    Looking for: Software Engineer (backend, platform, cloud, infrastructure),
-    DevOps / SRE / Site Reliability, Cloud Engineer, Systems Engineer,
-    Data/Platform Engineer. Mid-level (2-5 yrs) is the sweet spot; new-grad
-    and "Software Engineer II" roles are fine; Senior is OK only if the
-    requirements are realistic (5 years or less). Summer 2027 internships for
-    MS students are also welcome since I graduate May 2027.
-    Location: Houston TX (on-site or hybrid) or fully remote within the US.
-    Austin/Dallas are acceptable. No relocation outside Texas. US only.
+    BEST MATCH (rank these highest, they map onto work he has actually done):
+    Application Support Engineer, Applications Support, Production Support
+    Engineer, Enterprise Applications Engineer, Application Engineer, Systems
+    Analyst, Systems Administrator, Operations Engineer. Enterprise application
+    ownership, incident management, root-cause analysis, patching, releases and
+    deployments, SQL troubleshooting, vendor coordination and ITSM workflows are
+    all things he did day to day at CGI Federal and SAP. Postings that mention
+    SAP-integrated systems, oil and gas, or enterprise/industrial systems are an
+    especially strong fit.
+
+    TARGET TRACK (also a real fit, judge on the merits): Cloud Engineer, Site
+    Reliability Engineer, DevOps Engineer, Platform Engineer, Infrastructure
+    Engineer, Systems Engineer, Release Engineer, Build Engineer, Production
+    Engineer, Cloud Support Engineer, Cloud Operations. Level: entry to mid,
+    0-4 years. "Engineer II" is the sweet spot; new-grad and "Engineer I" are
+    welcome.
+
+    REACH TRACK, LOW PRIORITY (pure software engineering: Software Engineer,
+    backend, full stack, application developer). He has about 1.5 years of real
+    software engineering and low expectations here, so be tough. These are
+    reaches, not matches: say the word "reach" in the reasoning and put the
+    experience gap in red_flags. A senior, staff or "III/IV" software
+    engineering title is not a realistic shot and should be a skip. Only mark a
+    SWE posting apply when it is explicitly open to an entry-level engineer.
+
+    Note on competition: household-name employers with huge applicant volume
+    (SpaceX/Starlink, the big tech new-grad pipelines) are long odds regardless
+    of fit. Do not mark those apply unless the match is unusually strong.
+
+    Also welcome: Summer 2027 internships and new-grad programs open to MS
+    students, since he graduates May 2027.
+
+    Location: anywhere in the United States. He will relocate for the right role
+    and is equally happy on-site, hybrid or remote, so location is not a filter
+    and must never be a red flag or a reason to downgrade a verdict. He is
+    currently in Houston TX and has lived in the Bay Area (B.S. at Santa Clara
+    University, SAP in Palo Alto), but treat that as background, not preference.
+    US-based roles only.
+
     Not interested in: Staff/Principal/Lead/Manager roles, frontend-only,
     mobile-only, ML research, sales engineering, roles requiring an active
-    security clearance (TS/SCI), or roles requiring 8+ years.
+    security clearance (TS/SCI), or roles requiring 6+ years. Note that needing
+    to move is not on this list.
+
     Bonus: energy/industrial tech in Houston, developer tools, infra
     companies, companies where SAP or federal experience is a plus.
 
 # Cheap rules that run BEFORE Claude so it only reads plausible postings.
 prefilter:
   title_include:      # at least one must appear in the title (case-insensitive)
+    # target track
+    - site reliability
+    - sre
+    - devops
+    - dev ops
+    - devsecops
+    - cloud engineer
+    - cloud infrastructure
+    - cloud operations
+    - cloud support
+    - cloud
+    - platform engineer
+    - infrastructure
+    - systems engineer
+    - production engineer
+    - production support
+    - release engineer
+    - build engineer
+    - reliability engineer
+    - observability
+    - kubernetes
+    - linux engineer
+    - data engineer
+    # enterprise application / production support: the closest thing on the
+    # market to the CGI production-support and SAP Basis work he actually did
+    - application support
+    - applications support
+    - support engineer
+    - production support
+    - application engineer
+    - applications engineer
+    - enterprise application
+    - systems analyst
+    - systems administrator
+    - sysadmin
+    - operations engineer
+    # federal (USAJOBS) naming: "IT SPECIALIST (SYSADMIN)", "INFORMATION
+    # TECHNOLOGY SPECIALIST (APPSW)". The leading space on " it specialist"
+    # matters: without it the rule also matches "Credit Specialist".
+    - " it specialist"
+    - information technology specialist
+    - computer scientist
+    # graduating May 2027 from the UIUC MCS: new-grad and early-career programs
+    - graduate
+    - new grad
+    - university grad
+    - early career
+    - entry level
+    - associate engineer
+    # reach track
     - software engineer
     - software developer
     - backend
     - back-end
-    - platform engineer
-    - cloud engineer
-    - cloud
-    - devops
-    - dev ops
-    - site reliability
-    - sre
-    - infrastructure
-    - systems engineer
+    - backend developer
     - full stack
     - fullstack
     - full-stack
-    - data engineer
-    - solutions engineer
-    - release engineer
-    - production engineer
-    - swe
-    - intern
-    - ai engineer
-    - forward deployed
     - web developer
     - application developer
+    - swe
+    - intern
+    - network engineer
+    - network administrator
+    - database administrator
+    - middleware
+    - automation engineer
+    - storage engineer
+    - virtualization
+    - technical support
+    - " it analyst"
+    - " it engineer"
+    - " it operations"
+    - technology analyst
+    - technical analyst
+    - noc engineer
+  # Target-track titles: score bonus, so these are judged first.
+  title_priority:
+    - network engineer
+    - network administrator
+    - database administrator
+    - middleware
+    - automation engineer
+    - storage engineer
+    - virtualization
+    - technical support
+    - " it analyst"
+    - " it engineer"
+    - " it operations"
+    - technology analyst
+    - technical analyst
+    - noc engineer
+    - site reliability
+    - sre
+    - devops
+    - dev ops
+    - devsecops
+    - cloud engineer
+    - cloud infrastructure
+    - cloud operations
+    - cloud support
+    - platform engineer
+    - infrastructure
+    - systems engineer
+    - production engineer
+    - production support
+    - release engineer
+    - build engineer
+    - reliability engineer
+    - observability
+    - kubernetes
+    - linux engineer
+    # Enterprise app / production support: strongest resume match of all.
+    - application support
+    - applications support
+    - support engineer
+    - production support
+    - application engineer
+    - applications engineer
+    - enterprise application
+    - systems analyst
+    - systems administrator
+    - sysadmin
+    - operations engineer
+    - " it specialist"
+    - information technology specialist
+    - computer scientist
+    # New-grad and early-career postings are a genuine fit, not a reach: they
+    # are written for the experience level he actually has. Bonus, not penalty,
+    # even when the title also says "software engineer".
+    - graduate
+    - new grad
+    - university grad
+    - early career
+    - entry level
+    - associate engineer
+  # Reach-track titles (pure SWE): still pass, but score lower so they sort last.
+  title_reach:
+    - software engineer
+    - software developer
+    - backend
+    - back-end
     - backend developer
+    - full stack
+    - fullstack
+    - full-stack
+    - web developer
+    - application developer
+    - swe
+  title_priority_bonus: 20     # points added when a target-track title matches
+  title_reach_penalty: 25      # points removed when only a reach title matches
+  # A senior/sr title on a REACH-track posting is a reach on top of a reach:
+  # ~1.5 years of software engineering against a senior SWE bar is not a real
+  # shot. Target-track seniors are untouched by this.
+  title_senior_penalty: 15
+  title_senior_terms: ["senior", "sr.", "sr ", " iii", " iv"]
+  # Senior/III/IV on a REACH-track title produced 0 apply and 0 maybe across 81
+  # judged postings, so it is now a hard reject instead of a 15 point penalty.
+  # Set this to false to go back to scoring them down but still reading them.
+  title_reach_senior_reject: true
+  # The community new-grad feeds label every listing with a discipline, which
+  # is far better evidence than the title. Measured apply rates: Software 8.5%,
+  # Product 3.8%, Hardware 0.9%, AI/ML/Data 0.6%, Quant 0.0%. A target-track
+  # title overrides the label, because maintainers do misfile postings.
+  # Dropping AI/ML/Data is the single biggest cut here (about 880 postings);
+  # it costs roughly 70 maybe verdicts, so delete that one entry to get them
+  # back. Product is deliberately NOT rejected: it is small and has produced
+  # an apply.
+  category_reject: ["AI/ML/Data", "Hardware", "Quant"]
   title_exclude:      # any of these in the title -> skip
     - staff
     - principal
@@ -86,6 +295,34 @@ prefilter:
     - program manager
     - research scientist
     - machine learning researcher
+    # non-engineering roles the "graduate"/"new grad" terms drag in
+    - customer experience
+    - customer success
+    - product management
+    - data scien
+    - business analyst
+    - supply chain
+    # tier-1 / deskside support: "support engineer" pulls these in, and they are
+    # a step down from the production-support work he did at CGI
+    - help desk
+    - helpdesk
+    - service desk
+    - desktop support
+    - deskside
+    - field service
+    - tier 1
+    - tier i
+    - call center
+    - customer support
+    - technical support representative
+    # clearance roles are excluded by preference, and the new-grad GitHub feed
+    # carries no description for the description-level clearance penalty to see
+    - ts/sci
+    - tssci
+    - top secret
+    - security clearance
+    - polygraph
+    - with poly
     - hardware
     - firmware
     - electrical
@@ -96,41 +333,77 @@ prefilter:
     - technician
     - fellow
     - phd
-  min_years_reject: 8          # "8+ years" in the posting -> skip
-  locations_ok:                # substring match on the location field = pass
-    - houston
-    - austin
-    - dallas
-    - texas
-    - ", tx"
-    - remote
-    - anywhere
-    - virtual
+    # Disciplines the judge has never once rated apply. Measured over the
+    # judged backlog: every term below appeared in 18 or more postings and
+    # produced zero apply verdicts. The "<x> engineer" forms are deliberate:
+    # a bare "manufacturing" also killed "Site Reliability Engineer
+    # (Manufacturing Infrastructure)", which was a fit-72 posting.
+    - machine learning
+    - deep learning
+    - applied scientist
+    - data scientist
+    - computer vision
+    - analytics
+    - quantitative
+    - silicon
+    - embedded
+    - design engineer
+    - "ux "
+    - manufacturing engineer
+    - process engineer
+    - chemical engineer
+    - aerospace engineer
+    - structural engineer
+    - geolog
+    - audit
+    - accounting
+    - nurse
+    - clinical
+    # "intern" is a substring of "internal", which was dragging in every
+    # "Internal Audit Analytics Associate" on the board.
+    - internal
+  min_years_reject: 6          # "6+ years" in the posting -> skip
+  # Location is open: anywhere in the US, on-site or remote, relocation fine.
+  # locations_ok is empty and require_location_match is false, so nowhere in the
+  # US is preferred over anywhere else and nothing is dropped for its location.
+  # To go back to a shortlist, put cities back here and flip the flag to true.
+  locations_ok: []             # substring match on the location field = bonus
   locations_reject: []         # explicit no-go substrings
-  # true: a location that does not match locations_ok (e.g. "San Jose, CA") is
-  # rejected unless the description says the role is remote. Set false if you
-  # are open to relocating; then those pass with a small score and the judge decides.
-  require_location_match: true
+  require_location_match: false
   reject_non_us: true          # location names a non-US city/country and no US marker -> skip
+  # With location open, the old 25/20/15/5 spread just ranked remote postings
+  # above on-site ones for no reason he cares about. A flat award keeps location
+  # out of the ordering entirely. Comment it out to get the graded scoring back.
+  location_points_flat: 15
   keywords_bonus:              # each hit in the description adds points (capped)
     - python
-    - typescript
     - aws
+    - azure
+    - gcp
     - kubernetes
     - docker
     - terraform
+    - cloudformation
+    - ansible
     - ci/cd
     - jenkins
     - github actions
-    - postgres
-    - kafka
-    - spark
+    - gitops
+    - argo
+    - helm
+    - prometheus
+    - grafana
+    - datadog
+    - observability
+    - on-call
+    - incident
     - linux
-    - redis
-    - mongodb
-    - dynamodb
-    - lambda
+    - bash
+    - powershell
+    - postgres
     - sql
+    - lambda
+    - typescript
   min_score: 40                # jobs below this are never sent to the judge
   max_age_days: 45             # ignore postings older than this
 
@@ -140,16 +413,46 @@ judge:
   cli_effort: low              # low is plenty for reading postings
   api_model: claude-opus-5
   batch_size: 6                # postings per Claude call
-  parallel: 2                  # concurrent Claude calls
+  parallel: 3                  # concurrent Claude calls
   max_per_run: 120             # cap on postings judged per run
   max_description_chars: 7000
 
 sources:
-  workday_queries: [software engineer, devops, site reliability, cloud engineer]
-  workday_max_pages: 3
+  # Workday is the only source that takes a search term; the rest pull whole
+  # boards and are filtered by prefilter.title_include.
+  workday_queries: [devops, swe, graduate, systems engineer, site reliability engineer,
+                    cloud engineer, platform engineer, infrastructure engineer,
+                    application support, production support, systems analyst,
+                    enterprise applications, systems administrator,
+                    network engineer, database administrator, technical support,
+                    it operations, integration engineer, release engineer,
+                    middleware, storage engineer, technology analyst,
+                    cloud support, build engineer]
+  workday_max_pages: 8   # 20 results/page; 3 pages capped every query at 60
   hn: true
   remotive: true
   remoteok: true
+
+  # USAJOBS: official federal API. Key lives in .env (git-ignored) as
+  # USAJOBS_API_KEY + USAJOBS_EMAIL. Federal IT leans heavily on the exact
+  # sysadmin / app-support / infrastructure work he did at CGI Federal.
+  usajobs: true
+  # Federal occupational series, not keywords: 2210 = IT Management (sysadmin,
+  # network, infosec, applications software, systems analysis), 0854 = Computer
+  # Engineering, 1550 = Computer Science. Keyword search here returns
+  # radiologists and contract specialists; the series codes do not.
+  usajobs_series: ["2210", "0854", "1550"]
+  # Empty = nationwide (~360 postings total). The prefilter makes the location
+  # call, which is better than the API: federal remote roles are labelled
+  # "Anywhere in the U.S. (remote job)" in the location field.
+  usajobs_locations: []
+  usajobs_max_pages: 5
+
+  # Community new-grad / internship lists on GitHub (public JSON, no scraping).
+  # Heavily software-focused, so most land on the reach track, but new-grad is
+  # the one software tier he is actually competitive in. No descriptions.
+  newgrad: true
+  newgrad_feeds: [newgrad, intern2027, intern2027b]
 
 web:
   port: 8765

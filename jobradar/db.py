@@ -53,8 +53,12 @@ def now() -> str:
 @contextmanager
 def connect():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(DB_PATH, timeout=60)
     con.row_factory = sqlite3.Row
+    # WAL lets a long judge run and a fetch touch the DB at the same time; the
+    # busy timeout rides out the brief write locks instead of erroring out.
+    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA busy_timeout=60000")
     con.executescript(SCHEMA)
     try:
         yield con
