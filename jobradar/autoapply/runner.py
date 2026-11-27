@@ -133,7 +133,7 @@ def _llm_tier(name: str, url: str) -> str:
         return ""
 
 
-def company_tiers(con, names=None) -> dict:
+def company_tiers(con, names=None, classify=False) -> dict:
     path = config.data_dir() / "company_tiers.json"
     cache = json.loads(path.read_text()) if path.exists() else {}
     url = config.load_config()["judge"].get("local_url", "http://localhost:11434")
@@ -144,9 +144,10 @@ def company_tiers(con, names=None) -> dict:
             continue
         if c in HIGH_END or c.split(" ")[0] in HIGH_END:
             cache[c] = "high"
-        else:
+            changed = True
+        elif classify:
             cache[c] = _llm_tier(raw, url) or "mid"
-        changed = True
+            changed = True
     if changed:
         path.write_text(json.dumps(cache, indent=1, sort_keys=True))
     return {c: ("high" if (c in HIGH_END or c.split(" ")[0] in HIGH_END) else t) for c, t in cache.items()}
