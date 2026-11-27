@@ -19,6 +19,8 @@ ashby:
     name: AgZen
   airbyte:
     name: Airbyte
+  alchemy:
+    name: Alchemy
   allen-control-systems:
     name: Allen Control Systems
   ambral:
@@ -27,6 +29,8 @@ ashby:
     name: Protective Life
   amplify:
     name: Amplify
+  amplitude:
+    name: Amplitude
   ande:
     name: Techtronic Industries (TTI)
   anrok:
@@ -37,6 +41,8 @@ ashby:
     name: Anthelion Capital
   apex-technology-inc:
     name: Apex
+  apollo:
+    name: Apollo
   applied:
     name: Applied Intuition
   architect:
@@ -49,6 +55,8 @@ ashby:
     name: Artificial Analysis
   astera:
     name: Astera Labs
+  astra:
+    name: Astra
   astro-mechanica:
     name: Astro Mechanica
   astronomer:
@@ -113,6 +121,8 @@ ashby:
     name: Charta Health
   cheiron:
     name: Cheiron
+  circle:
+    name: Circle
   circleback:
     name: Circleback
   clickhouse:
@@ -137,6 +147,8 @@ ashby:
     name: Composio
   conductorai:
     name: ConductorAI
+  consensys:
+    name: Consensys
   constellationspace:
     name: Constellation Space
   contoro:
@@ -219,6 +231,8 @@ ashby:
     name: Feathery
   fellowai:
     name: Fellow
+  fireworks:
+    name: Fireworks
   first-resonance:
     name: First Resonance
   flagright.com:
@@ -241,6 +255,8 @@ ashby:
     name: FSH Technologies
   fuel-cycle:
     name: Fuel Cycle
+  fullstory:
+    name: Fullstory
   gecko-robotics:
     name: Gecko Robotics
   generalintuition-medal:
@@ -287,12 +303,16 @@ ashby:
     name: Heron Power
   hex:
     name: Hex
+  hightouch:
+    name: Hightouch
   hiverge:
     name: Hiverge
   hooglee:
     name: Hooglee
   hookmusic:
     name: Hookmusic
+  hopper:
+    name: Hopper
   horizon3ai:
     name: Horizon3.ai
   hoyoverse:
@@ -337,6 +357,8 @@ ashby:
     name: Kalshi
   karman%20industries:
     name: Karman Industries
+  kayak:
+    name: Kayak
   keplar:
     name: Keplar
   keyrock:
@@ -427,6 +449,8 @@ ashby:
     name: Multiply
   neocognition:
     name: NeoCognition
+  neon:
+    name: Neon
   netholabs:
     name: Netholabs
   nexttoken:
@@ -481,6 +505,8 @@ ashby:
     name: OpusClip
   orbital:
     name: Orbital
+  orca:
+    name: Orca
   osmo:
     name: Osmo
   output:
@@ -517,6 +543,8 @@ ashby:
     name: Physical Intelligence
   pika:
     name: Pika
+  plaid:
+    name: Plaid
   plot:
     name: Plot Technologies
   plsn:
@@ -529,6 +557,8 @@ ashby:
     name: Open Vision Engineering
   poolside:
     name: Poolside
+  posthog:
+    name: Posthog
   powertown:
     name: Powertown
   pragmatike:
@@ -597,6 +627,8 @@ ashby:
     name: Rula
   runna:
     name: Runna
+  runway:
+    name: Runway
   sampura:
     name: Sampura Research
   saronic:
@@ -611,6 +643,8 @@ ashby:
     name: Sela AI
   semgrep:
     name: Semgrep
+  sentry:
+    name: Sentry
   serval:
     name: Serval
   sfdata:
@@ -631,6 +665,8 @@ ashby:
     name: Skydio
   snowflake:
     name: Snowflake
+  snyk:
+    name: Snyk
   sola:
     name: Solace Health
   solace:
@@ -681,6 +717,8 @@ ashby:
     name: Teamworks
   telus-digital:
     name: TELUS Digital
+  temporal:
+    name: Temporal
   terranova:
     name: Terranova
   teya:
@@ -691,6 +729,8 @@ ashby:
     name: The Robotics Company
   thinkingmachines:
     name: Thinking Machines
+  thoughtworks:
+    name: Thoughtworks
   tonicai:
     name: Tonic
   tracelabs:
@@ -735,12 +775,16 @@ ashby:
     name: The Voleon Group
   voyant-photonics:
     name: Voyant Photonics
+  vultr:
+    name: Vultr
   walrusfi:
     name: Walrusfi
   warp-sciences:
     name: Warp Sciences
   watershed:
     name: Watershed
+  wayve:
+    name: Wayve
   webai:
     name: WebAI
   within.ai:
@@ -794,6 +838,8 @@ greenhouse:
     name: AiDASH, Inc.
   airbnb:
     name: Airbnb
+  airtable:
+    name: Airtable
   aisi:
     name: AI Security Institute
   akunacapital:
@@ -882,14 +928,20 @@ greenhouse:
     name: BetterHelp
   betterment:
     name: Betterment
+  beyondtrust:
+    name: Beyondtrust
   bgeinc:
     name: BGE, Inc
   bgeinccampus:
     name: BGE Inc.  Campus Recruiting
   biohub:
     name: Biohub
+  bitwarden:
+    name: Bitwarden
   blenheimchalcot:
     name: Blenheim Chalcot
+  block:
+    name: Block
   bluestaq:
     name: Bluestaq US External
   boomilp:
@@ -962,8 +1014,12 @@ greenhouse:
     name: Cockroach Labs
   coinbase:
     name: Coinbase
+  commvault:
+    name: Commvault
   compeerfinancial:
     name: Compeer Financial
+  consensys:
+    name: Consensys
   constantcontact:
     name: Constant Contact
   coreweave:
@@ -1016,6 +1072,8 @@ greenhouse:
     name: DriveWealth
   dropbox:
     name: Dropbox
+  druva:
+    name: Druva
   drweng:
     name: 'DRW '
   duolingo:
@@ -1042,6 +1100,8 @@ greenhouse:
     name: Enova International
   epicgames:
     name: Epic Games
+  epirus:
+    name: Epirus
   eqtcorporation:
     name: EQT Corporation
   eulerity:
@@ -1074,6 +1134,8 @@ greenhouse:
     name: Figma
   figureai:
     name: Figure
+  fireblocks:
+    name: Fireblocks
   fiveringsllc:
     name: Five Rings LLC - Careers
   fivetran:
@@ -1250,6 +1312,8 @@ greenhouse:
     name: Later
   lattice:
     name: Lattice
+  launchdarkly:
+    name: Launchdarkly
   legendcareers:
     name: Legend Biotech US
   lgelectronics:
@@ -1292,6 +1356,8 @@ greenhouse:
     name: 'Minitab '
   missiononemedia:
     name: MissionOne Media
+  mixpanel:
+    name: Mixpanel
   momentenergy:
     name: Moment Energy
   mongodb:
@@ -1300,6 +1366,10 @@ greenhouse:
     name: Morph
   morsecorpcoop:
     name: 'MORSE Corp Co-op Opportunities '
+  motional:
+    name: Motional
+  motive:
+    name: Motive
   moxxidigital:
     name: Moxxi Digital
   muonspace:
@@ -1316,6 +1386,8 @@ greenhouse:
     name: Neptune North
   nerostechnologies:
     name: Neros Technologies
+  netlify:
+    name: Netlify
   networkbio:
     name: Network Bio
   neuralink:
@@ -1410,6 +1482,8 @@ greenhouse:
     name: Radix Trading University Job Board
   raft:
     name: Raft Company Website
+  ramp:
+    name: Ramp
   recidiviz:
     name: Recidiviz
   reddit:
@@ -1432,12 +1506,16 @@ greenhouse:
     name: RoboForce
   rocketlab:
     name: Rocket Lab
+  roku:
+    name: Roku
   rotheramarketsllc:
     name: Rothera
   rubrik:
     name: Rubrik
   ruggedrobotics:
     name: Rugged Robotics
+  salesloft:
+    name: Salesloft
   samsara:
     name: Samsara
   samsungresearchamericainternship:
@@ -1494,6 +1572,8 @@ greenhouse:
     name: Sparksoft Corporation
   squarespace:
     name: Squarespace
+  stabilityai:
+    name: Stabilityai
   stackav:
     name: Stack AV
   star-catcher:
@@ -1570,6 +1650,8 @@ greenhouse:
     name: TrellisWare Technologies for New Grads
   tribalscale:
     name: TribalScale
+  tripadvisor:
+    name: Tripadvisor
   trueanomalyinc:
     name: True Anomaly
   truveta:
@@ -1652,10 +1734,14 @@ greenhouse:
     name: Xometry
   xpengmotors:
     name: XPENG
+  yugabyte:
+    name: Yugabyte
   ziprecruiter:
     name: ZipRecruiter
   zone5technologies:
     name: Zone 5 Technologies
+  zoominfo:
+    name: Zoominfo
   zscaler:
     name: Zscaler
 lever:
@@ -1671,6 +1757,8 @@ lever:
     name: N1 Health
   analyticpartners:
     name: Analytic Partners
+  anchorage:
+    name: Anchorage
   arrivelogistics:
     name: Arrive Logistics
   artera-2:
@@ -1779,12 +1867,16 @@ lever:
     name: Mytos
   neighbor:
     name: Neighbor
+  neon:
+    name: Neon
   nio-usa:
     name: Nio
   nuvacore:
     name: NUVACORE
   octoenergy:
     name: Octopus Energy
+  outreach:
+    name: Outreach
   palantir:
     name: Palantir
   parallelwireless:

@@ -198,6 +198,36 @@ def cmd_apply(a, cfg):
     return s
 
 
+LOGIN_PAGES = {
+    "google": "https://www.google.com/about/careers/applications/signin",
+    "amazon": "https://account.amazon.jobs/en-US/login",
+    "microsoft": "https://jobs.careers.microsoft.com/global/en/profile",
+    "meta": "https://www.metacareers.com/login/",
+}
+
+
+def cmd_login(a, cfg):
+    from playwright.sync_api import sync_playwright
+    from .autoapply import runner
+    sites = a.sites or list(LOGIN_PAGES)
+    with sync_playwright() as pw:
+        ctx = pw.chromium.launch_persistent_context(
+            str(runner.out_dir() / "browser-wd"), headless=False,
+            channel="chrome" if runner.CHROME.exists() else None, viewport={"width": 1280, "height": 1000},
+            args=["--disable-blink-features=AutomationControlled"], ignore_default_args=["--enable-automation"])
+        for i, site in enumerate(sites):
+            page = ctx.pages[0] if i == 0 and ctx.pages else ctx.new_page()
+            page.goto(LOGIN_PAGES[site])
+        console.print(f"sign in on each tab ({', '.join(sites)}), then close the browser window")
+        while ctx.pages:
+            try:
+                ctx.pages[0].wait_for_event("close", timeout=0)
+            except Exception:
+                break
+        ctx.close()
+    console.print("saved; apply will reuse these sessions")
+
+
 def cmd_vault(a, cfg):
     from . import vault
     done = vault.lock() if a.action == "lock" else vault.unlock()
@@ -274,6 +304,10 @@ def main(argv=None):
     s.add_argument("--headless", action="store_true", help="no visible browser window")
     s.add_argument("--retry", action="store_true", help="include postings already submitted or held")
     s.set_defaults(fn=cmd_apply)
+
+    s = sp.add_parser("login", help="open the apply browser to sign in once to Google/Amazon/Microsoft/Meta careers")
+    s.add_argument("sites", nargs="*", choices=["google", "amazon", "microsoft", "meta"])
+    s.set_defaults(fn=cmd_login)
 
     s = sp.add_parser("vault", help="lock = encrypt applicant.yaml, .env and Workday accounts into vault/; unlock = decrypt them here")
     s.add_argument("action", choices=["lock", "unlock"])

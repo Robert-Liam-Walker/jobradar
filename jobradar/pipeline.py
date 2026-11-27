@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from . import db
 from .config import load_companies
 from .prefilter import score as prefilter_score
-from .sources import ashby, greenhouse, hn, lever, neogov, newgrad_github, remote_boards, successfactors, usajobs, workday
+from .sources import amazon, ashby, google, greenhouse, hn, lever, neogov, newgrad_github, remote_boards, successfactors, usajobs, workday
 
 log = logging.getLogger("jobradar")
 
@@ -51,6 +51,10 @@ def fetch_all(cfg: dict, con, only: set[str] | None = None) -> dict:
     if want("usajobs") and scfg.get("usajobs") and usajobs.configured():
         tasks.append(("usajobs", lambda: usajobs.fetch(scfg["usajobs_series"], scfg["usajobs_locations"],
                                                        scfg["usajobs_max_pages"])))
+    if want("google") and scfg.get("google", True):
+        tasks.append(("google", lambda: google.fetch(scfg.get("google_queries") or scfg["workday_queries"])))
+    if want("amazon") and scfg.get("amazon", True):
+        tasks.append(("amazon", lambda: amazon.fetch(scfg.get("amazon_queries") or scfg["workday_queries"])))
     if want("newgrad") and scfg.get("newgrad"):
         tasks.append(("newgrad", lambda: newgrad_github.fetch(scfg.get("newgrad_feeds"))))
 
