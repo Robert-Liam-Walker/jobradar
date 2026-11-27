@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from . import db
 from .config import load_companies
 from .prefilter import score as prefilter_score
-from .sources import ashby, greenhouse, hn, lever, newgrad_github, remote_boards, usajobs, workday
+from .sources import ashby, greenhouse, hn, lever, neogov, newgrad_github, remote_boards, successfactors, usajobs, workday
 
 log = logging.getLogger("jobradar")
 
@@ -31,6 +31,16 @@ def fetch_all(cfg: dict, con, only: set[str] | None = None) -> dict:
         tasks += [(f"workday:{t}", lambda t=t, m=m: workday.fetch(t, m["wd"], m["site"], m.get("name", t),
                                                                  scfg["workday_queries"], scfg["workday_max_pages"], known))
                   for t, m in (companies.get("workday") or {}).items()]
+    if want("neogov"):
+        tasks += [(f"neogov:{a}", lambda a=a, m=m: neogov.fetch(a, m.get("name", a), m.get("host", "www.governmentjobs.com"),
+                                                                scfg["neogov_max_pages"], scfg["neogov_max_details"], known,
+                                                                m.get("location", "")))
+                  for a, m in (companies.get("neogov") or {}).items()]
+    if want("successfactors"):
+        tasks += [(f"successfactors:{k}", lambda k=k, m=m: successfactors.fetch(m["base"], m.get("name", k),
+                                                                                scfg["successfactors_max_pages"],
+                                                                                scfg["successfactors_max_details"], known))
+                  for k, m in (companies.get("successfactors") or {}).items()]
     if want("hn") and scfg.get("hn"):
         tasks.append(("hn", hn.fetch))
     if want("remotive") and scfg.get("remotive"):
@@ -93,7 +103,7 @@ def judge_pending(cfg: dict, con, profile: dict, limit: int | None = None, ids: 
                 "aborted": False, "last_error": ""}
     log.info("judging %d postings via %s (%d per call, %d parallel)", len(jobs), jcfg["backend"],
              jcfg["batch_size"], jcfg["parallel"])
-    model = jcfg["cli_model"] if jcfg["backend"] == "claude-cli" else jcfg["api_model"]
+    model = {"claude-cli": jcfg["cli_model"], "ollama": jcfg.get("local_model", "qwen2.5:7b")}.get(jcfg["backend"], jcfg["api_model"])
 
     counts = {"judged": 0, "apply": 0, "maybe": 0, "skip": 0}
 

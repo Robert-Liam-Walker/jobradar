@@ -6,9 +6,11 @@ from datetime import datetime
 from rich.console import Console
 from rich.table import Table
 
-from .config import DATA_DIR
+from . import config
 
-REPORT_PATH = DATA_DIR / "report.html"
+
+def report_path():
+    return config.data_dir() / "report.html"
 
 
 def shortlist(con, verdicts=("apply", "maybe"), include_handled=False, days: int | None = None):
@@ -63,14 +65,16 @@ def _card(r: dict) -> str:
 </article>"""
 
 
-def write_html(rows, stats: dict | None = None, path=REPORT_PATH) -> str:
+def write_html(rows, stats: dict | None = None, path=None) -> str:
+    path = path or report_path()
+    label = "jobradar" if config.search() == config.DEFAULT_SEARCH else f"jobradar · {config.search()}"
     applies = [r for r in rows if r["verdict"] == "apply"]
     maybes = [r for r in rows if r["verdict"] == "maybe"]
     gen = datetime.now().strftime("%Y-%m-%d %H:%M")
     stat_line = ""
     if stats:
         stat_line = " · ".join(f"{k}: {v}" for k, v in stats.items() if not isinstance(v, (list, dict)))
-    doc = f"""<!doctype html><html><head><meta charset="utf-8"><title>jobradar report</title>
+    doc = f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(label)} report</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{{--bg:#0f1115;--fg:#e6e6e6;--mut:#9aa0a6;--card:#171a21;--line:#262a33;--ap:#3fb950;--mb:#d29922;--sk:#8b949e}}
@@ -89,7 +93,7 @@ header{{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}}
 .cols{{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}} .cols ul{{margin:4px 0 0;padding-left:18px}}
 .tip{{margin:8px 0 0;font-size:14px;color:#c9d1d9}} @media(max-width:640px){{.cols{{grid-template-columns:1fr}}}}
 </style></head><body><main>
-<h1>jobradar</h1>
+<h1>{html.escape(label)}</h1>
 <div class="sub">generated {gen} · {len(applies)} apply · {len(maybes)} maybe{(' · ' + stat_line) if stat_line else ''}</div>
 <h2>Apply</h2>{''.join(_card(r) for r in applies) or '<p class="sub">nothing new</p>'}
 <h2>Maybe</h2>{''.join(_card(r) for r in maybes) or '<p class="sub">nothing new</p>'}

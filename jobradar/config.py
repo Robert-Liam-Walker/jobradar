@@ -4,11 +4,17 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = Path(os.environ.get("JOBRADAR_CONFIG", ROOT / "config.yaml"))
-COMPANIES_PATH = ROOT / "companies.yaml"
-DATA_DIR = ROOT / "data"
+DATA_ROOT = ROOT / "data"
+DEFAULT_SEARCH = "default"
+
+# A "search" is one profile + prefilter + company list + database. The default
+# search is config.yaml / companies.yaml / data/. Any other search NAME reads
+# config.NAME.yaml, companies.NAME.yaml (falling back to companies.yaml) and
+# keeps its rows in data/NAME/, so two searches never see each other's verdicts.
+_active = {"search": os.environ.get("JOBRADAR_SEARCH") or DEFAULT_SEARCH}
 
 DEFAULTS = {
+    "inherit": False,           # non-default search: start from config.yaml instead of these defaults
     "profile": {"resume_pdf": "", "about": "", "preferences": ""},
     "prefilter": {
         "title_include": [],
@@ -16,6 +22,8 @@ DEFAULTS = {
         "min_years_reject": 8,
         "locations_ok": ["remote", "united states", "usa", "us"],
         "locations_reject": [],
+        "locations_only": False,      # true: a posting must match locations_ok (or locations_desc_ok in the text) or it is dropped
+        "locations_desc_ok": [],
         "require_location_match": True,
         "reject_non_us": True,
         "keywords_bonus": [],
@@ -31,6 +39,7 @@ DEFAULTS = {
         "parallel": 2,
         "max_per_run": 120,
         "max_description_chars": 7000,
+        "location_policy": "",       # replaces the location paragraph of the judge's system prompt
     },
     "sources": {
         "workday_queries": ["software engineer"], "workday_max_pages": 3,
@@ -41,9 +50,47 @@ DEFAULTS = {
         "usajobs_max_pages": 5,
         "newgrad": True,
         "newgrad_feeds": ["newgrad", "intern2027", "intern2027b"],
+        "neogov_max_pages": 60,
+        "neogov_max_details": 120,
+        "successfactors_max_pages": 20,
+        "successfactors_max_details": 150,
     },
     "web": {"port": 8765},
 }
+
+
+def set_search(name: str | None) -> None:
+    _active["search"] = name or DEFAULT_SEARCH
+
+
+def search() -> str:
+    return _active["search"]
+
+
+def list_searches() -> list[str]:
+    names = sorted(p.name[len("config."):-len(".yaml")] for p in ROOT.glob("config.*.yaml"))
+    return [DEFAULT_SEARCH] + [n for n in names if n and n != DEFAULT_SEARCH]
+
+
+def config_path(name: str | None = None) -> Path:
+    name = name or search()
+    if name == DEFAULT_SEARCH:
+        return Path(os.environ.get("JOBRADAR_CONFIG", ROOT / "config.yaml"))
+    return ROOT / f"config.{name}.yaml"
+
+
+def data_dir(name: str | None = None) -> Path:
+    name = name or search()
+    return DATA_ROOT if name == DEFAULT_SEARCH else DATA_ROOT / name
+
+
+def companies_path(name: str | None = None) -> Path:
+    name = name or search()
+    if name != DEFAULT_SEARCH:
+        own = ROOT / f"companies.{name}.yaml"
+        if own.exists():
+            return own
+    return ROOT / "companies.yaml"
 
 
 def _merge(base, over):
@@ -67,17 +114,30 @@ def load_dotenv() -> None:
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
-def load_config() -> dict:
+def _read_yaml(p: Path) -> dict:
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
+
+
+def load_config(name: str | None = None) -> dict:
     load_dotenv()
-    cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.exists() else {}
-    return _merge(DEFAULTS, cfg)
+    name = name or search()
+    path = config_path(name)
+    if name != DEFAULT_SEARCH and not path.exists():
+        raise FileNotFoundError(f"no such search '{name}': expected {path}")
+    cfg = _read_yaml(path)
+    base = DEFAULTS
+    if name != DEFAULT_SEARCH and cfg.get("inherit"):
+        base = _merge(DEFAULTS, _read_yaml(config_path(DEFAULT_SEARCH)))
+    out = _merge(base, cfg)
+    out["search"] = name
+    return out
 
 
-def load_companies() -> dict:
-    if not COMPANIES_PATH.exists():
-        return {}
-    return yaml.safe_load(COMPANIES_PATH.read_text(encoding="utf-8")) or {}
+def load_companies(name: str | None = None) -> dict:
+    return _read_yaml(companies_path(name))
 
 
-def save_companies(d: dict) -> None:
-    COMPANIES_PATH.write_text(yaml.safe_dump(d, sort_keys=True, allow_unicode=True), encoding="utf-8")
+def save_companies(d: dict, name: str | None = None) -> None:
+    name = name or search()
+    p = ROOT / "companies.yaml" if name == DEFAULT_SEARCH else ROOT / f"companies.{name}.yaml"
+    p.write_text(yaml.safe_dump(d, sort_keys=True, allow_unicode=True), encoding="utf-8")

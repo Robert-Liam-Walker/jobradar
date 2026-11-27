@@ -1,0 +1,40 @@
+resume_pdf: ~/path/to/resume.pdf
+
+facts:
+  first_name: ""
+  last_name: ""
+  full_name: ""
+  legal_name: ""
+  email: ""
+  phone: ""
+  location: "City, ST"
+  city: ""
+  state: ""
+  country: United States
+  linkedin: ""
+  github: ""
+  website: ""
+  current_company: ""
+  current_title: ""
+  school: ""
+  degree: ""
+  graduation: ""
+  how_heard: Company careers page
+  salary_expectation: ""
+  start_date: ""
+
+policies:
+  work_authorization: ""
+  sponsorship: ""
+  age: ""
+  relocation: ""
+  work_arrangement: ""
+  previous_employers: ""
+  eeo: Decline to answer every voluntary demographic question (gender, race, ethnicity, veteran status, disability, sexual orientation). Pick the "decline", "prefer not to say" or "I don't wish to answer" option.
+
+run:
+  model: sonnet
+  max_per_run: 10
+  headless: false
+  hold_on_optional_text: false
+  pause_seconds: [8, 20]

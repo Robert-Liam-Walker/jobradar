@@ -1,7 +1,10 @@
 # jobradar configuration. Edit freely; comments explain each knob.
 
 profile:
-  resume_pdf: C:/Users/rober/OneDrive/Desktop/UIUC/Liam_Walker_Resume.pdf
+  # One path per machine; the first that exists is used.
+  resume_pdf:
+    - C:/Users/rober/OneDrive/Desktop/UIUC/Liam_Walker_Resume.pdf
+    - ~/Desktop/UIUC/Resume/Liam_Walker_Resume.pdf
   # Free text the judge reads alongside the resume. Say what the resume cannot.
   about: |
     Liam Walker, Houston TX. B.S. CS&E (Santa Clara, 2019). Currently a
@@ -88,8 +91,17 @@ profile:
     University, SAP in Palo Alto), but treat that as background, not preference.
     US-based roles only.
 
+    ALSO TARGET: Sales Engineer, Solutions Engineer, Solutions Consultant,
+    Pre-Sales Engineer, Customer Engineer, Technical Solutions Engineer. The
+    technical half of the sales team: product demos, proofs of concept,
+    technical discovery with customers, answering architecture and integration
+    questions. His SAP Technology Consultant years were client-facing and the
+    CGI/SAP infrastructure work is what these roles demo, so judge them on the
+    merits like the target track. Entry to mid level only; quota-carrying
+    account executive or business development roles are still out.
+
     Not interested in: Staff/Principal/Lead/Manager roles, frontend-only,
-    mobile-only, ML research, sales engineering, roles requiring an active
+    mobile-only, ML research, roles requiring an active
     security clearance (TS/SCI), or roles requiring 6+ years. Note that needing
     to move is not on this list.
 
@@ -175,6 +187,13 @@ prefilter:
     - technology analyst
     - technical analyst
     - noc engineer
+    - sales engineer
+    - solutions engineer
+    - solution engineer
+    - solutions consultant
+    - presales
+    - pre-sales
+    - customer engineer
   # Target-track titles: score bonus, so these are judged first.
   title_priority:
     - network engineer
@@ -235,6 +254,13 @@ prefilter:
     - early career
     - entry level
     - associate engineer
+    - sales engineer
+    - solutions engineer
+    - solution engineer
+    - solutions consultant
+    - presales
+    - pre-sales
+    - customer engineer
   # Reach-track titles (pure SWE): still pass, but score lower so they sort last.
   title_reach:
     - software engineer
@@ -288,7 +314,13 @@ prefilter:
     - mobile
     - designer
     - recruiter
-    - sales
+    - sales representative
+    - sales rep
+    - sales development
+    - sales associate
+    - inside sales
+    - sales manager
+    - sales executive
     - account executive
     - marketing
     - product manager
@@ -408,7 +440,10 @@ prefilter:
   max_age_days: 45             # ignore postings older than this
 
 judge:
-  backend: claude-cli          # claude-cli (uses your Claude Code login) | anthropic-api (needs ANTHROPIC_API_KEY)
+  backend: ollama              # ollama (local, free) | claude-cli (uses your Claude Code login) | anthropic-api (needs ANTHROPIC_API_KEY)
+  local_model: qwen2.5:7b
+  local_url: http://localhost:11434
+  local_description_chars: 4000
   cli_model: opus              # alias or full model name passed to `claude --model`
   cli_effort: low              # low is plenty for reading postings
   api_model: claude-opus-5
@@ -427,7 +462,8 @@ sources:
                     network engineer, database administrator, technical support,
                     it operations, integration engineer, release engineer,
                     middleware, storage engineer, technology analyst,
-                    cloud support, build engineer]
+                    cloud support, build engineer, sales engineer,
+                    solutions engineer, solutions consultant]
   workday_max_pages: 8   # 20 results/page; 3 pages capped every query at 60
   hn: true
   remotive: true

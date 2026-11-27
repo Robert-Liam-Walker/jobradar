@@ -1,0 +1,29 @@
+# Boards for the Hawaii search. Workday entries are searched with the place
+# names in config.hawaii.yaml -> sources.workday_queries, so a nationwide board
+# only yields its Hawaii postings. Probed 2026-09-20 with searchText=Hawaii;
+# the count is what came back that day.
+workday:
+  bah: {wd: wd1, site: BAH_Jobs, name: Booz Allen Hamilton}              # 84
+  leidos: {wd: wd5, site: External, name: Leidos}                        # 46
+  kbr: {wd: wd5, site: KBR_Careers, name: KBR}                           # 26
+  gdit: {wd: wd5, site: External_Career_Site, name: GDIT}                # 20
+  caci: {wd: wd1, site: External, name: CACI}                            # 10
+  ngc: {wd: wd1, site: Northrop_Grumman_External_Site, name: Northrop Grumman}  # 2
+  mantech: {wd: wd1, site: External, name: ManTech}                      # 0 that day, board is live
+  ksbe: {wd: wd1, site: External, name: Kamehameha Schools}              # 79, all Hawaii
+  servco: {wd: wd5, site: Servco_Careers, name: Servco Pacific}          # 54, all Hawaii
+  salesforce: {wd: wd12, site: External_Career_Site, name: Salesforce}   # 7
+  hpe: {wd: wd5, site: Jobsathpe, name: Hewlett Packard Enterprise}      # 1
+  accenture: {wd: wd103, site: AccentureCareers, name: Accenture}        # 2
+  target: {wd: wd5, site: targetcareers, name: Target}                   # 96, mostly store roles; prefilter drops those
+  homedepot: {wd: wd5, site: CareerDepot, name: Home Depot}              # 2
+  boeing: {wd: wd1, site: EXTERNAL_CAREERS, name: Boeing}                # 1
+# NEOGOV civil-service boards. `host` defaults to www.governmentjobs.com;
+# `location` is used when a posting does not state one (Honolulu never does).
+neogov:
+  hawaii: {name: State of Hawaii, location: "Hawaii"}
+  honolulu: {name: City & County of Honolulu, location: "Honolulu, HI"}
+  hawaiiedu: {name: University of Hawaii, host: www.schooljobs.com, location: "Hawaii"}
+# SAP SuccessFactors career sites (the /search/?q= table layout).
+successfactors:
+  hawaiianelectric: {base: https://careers.hawaiianelectric.com, name: Hawaiian Electric}

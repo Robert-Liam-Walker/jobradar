@@ -2,9 +2,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from .config import DATA_DIR
-
-DB_PATH = DATA_DIR / "jobs.db"
+from . import config
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -45,15 +43,24 @@ CREATE TABLE IF NOT EXISTS runs (
 );
 """
 
+# A stored description shorter than this is treated as missing, so the next
+# fetch retries the detail request instead of skipping it as already known.
+MIN_DESCRIPTION = 200
+
+
+def db_path(search: str | None = None):
+    return config.data_dir(search) / "jobs.db"
+
 
 def now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 @contextmanager
-def connect():
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB_PATH, timeout=60)
+def connect(search: str | None = None):
+    d = config.data_dir(search)
+    d.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(db_path(search), timeout=60)
     con.row_factory = sqlite3.Row
     # WAL lets a long judge run and a fetch touch the DB at the same time; the
     # busy timeout rides out the brief write locks instead of erroring out.
@@ -68,15 +75,21 @@ def connect():
 
 
 def upsert_jobs(con, jobs) -> int:
-    """Insert new jobs, refresh last_seen on known ones. Returns count of new rows."""
+    """Insert new jobs, refresh last_seen on known ones. Returns count of new rows.
+    A known row's description is replaced only when the incoming one is longer,
+    so a detail fetch that failed the first time gets filled in later without a
+    summary-only refetch ever wiping out full text."""
     ts = now()
     new = 0
     for j in jobs:
         r = j.to_row()
-        cur = con.execute("SELECT id FROM jobs WHERE url = ?", (r["url"],))
-        if cur.fetchone():
+        cur = con.execute("SELECT id, length(description) AS n FROM jobs WHERE url = ?", (r["url"],))
+        row = cur.fetchone()
+        if row:
             con.execute("UPDATE jobs SET last_seen=?, title=?, location=?, salary=? WHERE url=?",
                         (ts, r["title"], r["location"], r["salary"], r["url"]))
+            if len(r["description"] or "") > (row["n"] or 0):
+                con.execute("UPDATE jobs SET description=? WHERE url=?", (r["description"], r["url"]))
             continue
         r["first_seen"] = r["last_seen"] = ts
         cols = ",".join(r.keys())
@@ -86,4 +99,7 @@ def upsert_jobs(con, jobs) -> int:
 
 
 def known_urls(con) -> set:
-    return {row[0] for row in con.execute("SELECT url FROM jobs")}
+    """URLs whose full text is already stored. Sources use this to skip the
+    per-posting detail request; rows with a missing or stub description are
+    left out so they get another try."""
+    return {row[0] for row in con.execute("SELECT url FROM jobs WHERE length(description) >= ?", (MIN_DESCRIPTION,))}

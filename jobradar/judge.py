@@ -57,18 +57,7 @@ SYSTEM = textwrap.dedent("""\
     Be calibrated and a little strict. Most postings are a skip; a typical batch
     has zero to two applies. Do not assume citizenship, visa status, or clearance.
 
-    Location is NOT a screening criterion. The candidate will work anywhere in
-    the United States, on-site or remote, and will relocate. Judge only what the
-    employer's posting actually says about the job itself. Specifically:
-      - Never downgrade a verdict because of the city, state, or commute, and
-        never list the location as a red flag.
-      - Do not infer an unstated preference for a local candidate. Employers
-        often want someone already nearby without saying so; that is their
-        problem to raise, not a reason to screen the posting out here.
-      - A stated on-site requirement, a return-to-office policy, or "no
-        relocation assistance" is not a blocker either.
-      - The only location fact that still matters is the country: a role based
-        outside the United States is a skip.
+    {location_policy}
 
     Count experience the way a recruiter will, not the way the resume's job
     titles read. The <about_candidate> block says how many years of each KIND of
@@ -93,6 +82,26 @@ SYSTEM = textwrap.dedent("""\
     emphasise in the resume or cover letter if applying (may be empty for skips).
     Return one verdict per posting, using each posting's id exactly.
     """)
+
+DEFAULT_LOCATION_POLICY = textwrap.dedent("""\
+    Location is NOT a screening criterion. The candidate will work anywhere in
+    the United States, on-site or remote, and will relocate. Judge only what the
+    employer's posting actually says about the job itself. Specifically:
+      - Never downgrade a verdict because of the city, state, or commute, and
+        never list the location as a red flag.
+      - Do not infer an unstated preference for a local candidate. Employers
+        often want someone already nearby without saying so; that is their
+        problem to raise, not a reason to screen the posting out here.
+      - A stated on-site requirement, a return-to-office policy, or "no
+        relocation assistance" is not a blocker either.
+      - The only location fact that still matters is the country: a role based
+        outside the United States is a skip.""")
+
+
+def system_prompt(jcfg: dict) -> str:
+    policy = (jcfg.get("location_policy") or "").strip() or DEFAULT_LOCATION_POLICY
+    policy = textwrap.indent(policy, "    ").strip()
+    return SYSTEM.replace("{location_policy}", policy)
 
 
 def _profile_block(profile: dict) -> str:
@@ -152,12 +161,14 @@ def _judge_batch_cli(profile, jobs, jcfg) -> list[dict]:
     prompt = _user_prompt(profile, jobs, jcfg["max_description_chars"])
     # Prompt goes over stdin (Windows caps argv at ~32K chars); schema and system prompt are small.
     cmd = ["claude", "-p", "--output-format", "json", "--json-schema", json.dumps(VERDICT_SCHEMA),
-           "--system-prompt", SYSTEM, "--model", jcfg["cli_model"], "--effort", jcfg["cli_effort"],
+           "--system-prompt", system_prompt(jcfg), "--model", jcfg["cli_model"], "--effort", jcfg["cli_effort"],
            "--tools", "", "--no-session-persistence"]
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}  # allow nesting inside a Claude Code session
+    # Windows needs the shell to resolve `claude.cmd`; on macOS/Linux shell=True
+    # with an argument list runs bare `claude` and silently drops every flag.
     try:
         r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                           shell=True, env=env, timeout=600)
+                           shell=(os.name == "nt"), env=env, timeout=600)
     except subprocess.TimeoutExpired as e:
         raise CliFailure("claude timed out after 600s") from e
     if r.returncode != 0:
@@ -185,7 +196,7 @@ def _judge_batch_api(profile, jobs, jcfg) -> list[dict]:
         resp = client.beta.messages.create(
             model=jcfg["api_model"],
             max_tokens=16000,
-            system=SYSTEM,
+            system=system_prompt(jcfg),
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": VERDICT_SCHEMA}},
@@ -205,7 +216,73 @@ def _judge_batch_api(profile, jobs, jcfg) -> list[dict]:
     return json.loads(text)["verdicts"]
 
 
-BACKENDS = {"claude-cli": _judge_batch_cli, "anthropic-api": _judge_batch_api}
+LOCAL_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "verdict": {"type": "string", "enum": ["apply", "maybe", "skip"]},
+        "fit_score": {"type": "integer"},
+        "reasoning": {"type": "string"},
+    },
+    "required": ["verdict", "fit_score", "reasoning"],
+}
+
+LOCAL_SYSTEM = textwrap.dedent("""\
+    You screen job postings for one candidate. Be generous: the candidate would
+    rather apply to a borderline role than miss it.
+
+    Candidate facts: US citizen. About 4 years of industry experience (CGI
+    Federal build/release and production support, SAP technology consulting,
+    a software engineering internship) plus an MS in Computer Science in
+    progress (May 2027). No security clearance, but eligible as a US citizen.
+
+    Wanted role families (all count equally):
+      - cloud, SRE, DevOps, platform, infrastructure, systems, release, build,
+        operations and production engineering
+      - application support, production support, systems analyst, systems
+        administrator, IT systems engineer
+      - sales engineer, solutions engineer, solutions consultant, pre-sales,
+        customer engineer (technical demo/POC roles on the sales team)
+      - software engineer roles open to new grads or up to about 3 years
+
+    apply  - a wanted role family at entry to mid level. A posting asking for up
+             to 5 years of experience is still an apply. "US citizen" or
+             "US person" requirements are fine. Missing a listed tool is fine.
+    maybe  - a wanted family that asks for 5-6 years, or an adjacent role that is
+             a stretch.
+    skip   - senior/staff/principal/lead/manager titles, 6+ years required, an
+             ACTIVE clearance required before starting, outside the United
+             States, or a different discipline: hardware, electrical, mechanical,
+             data science, ML research, account executive or other quota-carrying
+             sales, marketing, recruiting.
+
+    Location inside the United States never matters. fit_score is 0-100.
+    reasoning is one or two short sentences.""")
+
+
+def _judge_batch_ollama(profile, jobs, jcfg) -> list[dict]:
+    import requests
+    url = jcfg.get("local_url", "http://localhost:11434").rstrip("/") + "/api/chat"
+    prof = "Candidate resume:\n" + truncate(profile["resume"], 3500)
+    out = []
+    for j in jobs:
+        posting = (f"Company: {j['company']}\nTitle: {j['title']}\nLocation: {j['location'] or 'not stated'}\n\n"
+                   + truncate(j['description'] or '(no description)', int(jcfg.get("local_description_chars", 4000))))
+        try:
+            r = requests.post(url, timeout=300, json={
+                "model": jcfg.get("local_model", "qwen2.5:7b"), "stream": False, "format": LOCAL_SCHEMA,
+                "options": {"temperature": 0, "num_ctx": 8192},
+                "messages": [{"role": "system", "content": LOCAL_SYSTEM},
+                             {"role": "user", "content": prof + "\n\nPosting:\n" + posting}]})
+            r.raise_for_status()
+        except requests.RequestException as e:
+            raise CliFailure(f"ollama unreachable: {e}") from e
+        v = json.loads(r.json()["message"]["content"])
+        out.append({"id": j["id"], "verdict": v["verdict"], "fit_score": max(0, min(100, int(v["fit_score"]))),
+                    "reasoning": v["reasoning"], "match_points": [], "red_flags": [], "tailoring_tip": ""})
+    return out
+
+
+BACKENDS = {"claude-cli": _judge_batch_cli, "anthropic-api": _judge_batch_api, "ollama": _judge_batch_ollama}
 
 # Backend-level failures in a row before the run gives up. Two is within
 # the noise of a flaky call; three means the login or the model is gone.

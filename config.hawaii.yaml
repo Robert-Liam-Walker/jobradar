@@ -1,0 +1,390 @@
+# The Hawaii search: any job in the State of Hawaii that would plausibly hire
+# a CS master's candidate. Runs as its own search next to the nationwide one:
+#   python -m jobradar --search hawaii run --open
+#   python -m jobradar web --open           # dashboard shows a tab per search
+# Rows live in data/hawaii/, verdicts never mix with the default search.
+#
+# inherit: true starts from config.yaml, so the resume path, the about text and
+# the judge settings carry over. Everything below overrides.
+inherit: true
+
+profile:
+  preferences: |
+    THE GOAL IS TO LIVE AND WORK IN HAWAII. The candidate is relocating to the
+    State of Hawaii and will take any job located there that he can realistically
+    get and do well, not only software or IT roles. Treat "would this employer
+    plausibly hire him" as the whole question. Pay, prestige and career track are
+    secondary; a role that gets him employed in Hawaii is a win.
+
+    STRONGEST FIT (rank highest, they map onto work he has actually done):
+    Application Support, Production Support, IT Specialist, Systems Analyst,
+    Systems Administrator, Network / Systems Engineer, Operations Engineer,
+    Cloud / DevOps / Site Reliability, Release or Build Engineer, IT Operations,
+    Technical Support Engineer, NOC, Database Administrator, Enterprise
+    Applications, SAP roles, Business Systems Analyst, Data Analyst / Data
+    Engineer, IT Project Coordinator, Technical Writer, Computer Science or
+    IT instructor. Entry to mid level, 0-4 years. State, county, university,
+    federal and defense-contractor IT roles in Hawaii are a very good fit;
+    Hawaii's public sector hires exactly this profile ("IT Specialist I/II/III",
+    "Information Technology Specialist", "Computer Scientist").
+
+    ALSO GOOD: any analyst, coordinator, operations, planning, program support,
+    training, research support, tutoring, teaching-assistant or technical-adjacent
+    role where a CS master's plus 4 years of enterprise IT is a credible
+    background, even when the posting is not a tech job. Judge these on whether
+    a hiring manager would see him as a reasonable hire, not on whether they fit
+    a software career.
+
+    REACH (be tough, say "reach" in the reasoning): pure software engineering
+    (Software Engineer, backend, full stack). He has about 1.5 years of real
+    software engineering. Only mark apply when the posting is open to
+    entry-level.
+
+    Security clearance: he does NOT hold one. A posting that requires an ACTIVE
+    clearance at start is a skip. A posting that says the employer will sponsor
+    a clearance, or "must be able to obtain", is fine and should not be
+    penalised: he is a US citizen with a clean background.
+
+    Not realistic (skip): licensed medical, legal, education-certified teaching,
+    skilled trades, driving, security-guard, hourly retail or food-service roles,
+    and Staff/Principal/Director/VP leadership.
+
+    Location: ONLY Hawaii. Oahu, Maui, Kauai, Hawaii Island, and every base on
+    them (Pearl Harbor / Hickam, Schofield, Camp Smith, Fort Shafter, Kaneohe,
+    PMRF). A remote role is fine only if the posting explicitly allows working
+    from Hawaii. He needs no relocation help and will move at his own expense.
+    "Multiple locations" postings count only if Hawaii is one of them.
+
+    Also welcome: Summer 2027 internships in Hawaii and new-grad programs with a
+    Hawaii office, since he graduates May 2027.
+
+# Broad on purpose: no title_include list, so every posting in Hawaii is read
+# unless the title names something he cannot be hired for. IT titles get the
+# priority bonus so Claude reads them first each night.
+prefilter:
+  title_include: []
+  title_priority:
+    - " it specialist"
+    - information technology
+    - computer scientist
+    - application support
+    - applications support
+    - production support
+    - support engineer
+    - technical support
+    - systems analyst
+    - systems administrator
+    - system administrator
+    - sysadmin
+    - systems engineer
+    - network engineer
+    - network administrator
+    - database administrator
+    - cloud
+    - devops
+    - site reliability
+    - sre
+    - platform engineer
+    - infrastructure
+    - operations engineer
+    - " it operations"
+    - " it analyst"
+    - " it engineer"
+    - " it technician"
+    - " it project"
+    - help desk
+    - helpdesk
+    - service desk
+    - desktop support
+    - data analyst
+    - data engineer
+    - business analyst
+    - business systems
+    - systems specialist
+    - computer
+    - software
+    - developer
+    - programmer
+    - analyst
+    - technical writer
+    - instructor
+    - lecturer
+    - teaching assistant
+    - graduate
+    - new grad
+    - entry level
+    - intern
+  title_reach:
+    - software engineer
+    - software developer
+    - backend
+    - back-end
+    - full stack
+    - fullstack
+    - full-stack
+    - web developer
+  title_priority_bonus: 20
+  title_reach_penalty: 10
+  title_senior_penalty: 10
+  title_senior_terms: ["senior", "sr.", "sr ", " iii", " iv"]
+  title_reach_senior_reject: true
+  category_reject: []
+  # Roles he cannot be hired into: licensed, certified, trade, hourly. Delete
+  # a line to let those through to the judge.
+  title_exclude:
+    - staff
+    - principal
+    - director
+    - "vice president"
+    - " vp"
+    - chief
+    - "head of"
+    - commissioner
+    - superintendent
+    - nurse
+    - " rn"
+    - "lpn"
+    - " cna"
+    - physician
+    - doctor
+    - surgeon
+    - dentist
+    - dental
+    - pharmac
+    - therapist
+    - therapy
+    - psycholog
+    - psychiatr
+    - clinical
+    - medical
+    - radiolog
+    - sonograph
+    - phlebot
+    - respiratory
+    - dietitian
+    - nutrition
+    - veterinar
+    - social worker
+    - counselor
+    - chaplain
+    - attorney
+    - lawyer
+    - paralegal
+    - "legal "
+    - "judge"
+    - deputy sheriff
+    - police
+    - firefighter
+    - fire fighter
+    - corrections
+    - lifeguard
+    - security officer
+    - security guard
+    - electrician
+    - plumber
+    - welder
+    - hvac
+    - pipefitter
+    - carpenter
+    - machinist
+    - mechanic
+    - technician
+    - crane
+    - rigger
+    - shipfitter
+    - painter
+    - diver
+    - lineman
+    - driver
+    - " cdl"
+    - pilot
+    - flight attendant
+    - captain
+    - cashier
+    - barista
+    - " cook"
+    - chef
+    - dishwasher
+    - housekeep
+    - custodian
+    - janitor
+    - laborer
+    - warehouse
+    - stocker
+    - lot attendant
+    - " server"
+    - bartender
+    - valet
+    - groundskeeper
+    - landscap
+    - agricultur
+    - harbor
+    - civil engineer
+    - power quality
+    - generation engineer
+    - substation
+    - transmission
+    - distribution engineer
+    - facilities
+    - maintenance engineer
+    - protection engineer
+    - relay
+    - structural engineer
+    - mechanical engineer
+    - electrical engineer
+    - aerospace engineer
+    - chemical engineer
+    - accountant
+    - auditor
+    - actuar
+    - recruiter
+    - sales
+    - marketing
+    - designer
+    - "ux "
+    - machine learning
+    - data scientist
+    - research scientist
+    - phd
+    - polygraph
+    - ts/sci
+    - top secret
+  min_years_reject: 8
+  # Location is the hard rule. The location field must name Hawaii (substring
+  # match, lower-case), or the description must mention it (locations_desc_ok,
+  # scored lower). Everything else is dropped before Claude ever sees it.
+  locations_only: true
+  locations_ok:
+    - hawai
+    - honolulu
+    - oahu
+    - "o'ahu"
+    - "oʻahu"
+    - maui
+    - kauai
+    - "kaua'i"
+    - "kauaʻi"
+    - hilo
+    - kona
+    - kapolei
+    - aiea
+    - pearl harbor
+    - pearl city
+    - hickam
+    - jbphh
+    - schofield barracks
+    - wheeler army
+    - kaneohe
+    - "kāneʻohe"
+    - mcbh
+    - camp smith
+    - fort shafter
+    - tripler
+    - kunia
+    - wahiawa
+    - waipahu
+    - mililani
+    - ewa beach
+    - kailua
+    - kapalama
+    - kawaiahao
+    - lihue
+    - kahului
+    - wailuku
+    - kihei
+    - lanai
+    - molokai
+    - waimea
+    - kekaha
+    - barking sands
+    - pmrf
+    - pohakuloa
+    - waikiki
+    - "hi 96"
+    - ", hi"
+    - " hi,"
+    - "(hi)"
+  locations_desc_ok:
+    - hawaii
+    - "hawai'i"
+    - honolulu
+    - oahu
+    - pearl harbor
+    - hickam
+    - camp smith
+    - fort shafter
+    - schofield barracks
+    - kaneohe bay
+    - "maui"
+    - "kauai"
+  locations_reject: []
+  require_location_match: true
+  reject_non_us: true
+  keywords_bonus:
+    - python
+    - aws
+    - azure
+    - linux
+    - windows server
+    - active directory
+    - sql
+    - network
+    - ci/cd
+    - kubernetes
+    - docker
+    - terraform
+    - powershell
+    - bash
+    - servicenow
+    - itil
+    - incident
+    - sap
+    - troubleshoot
+    - help desk
+  min_score: 40
+  max_age_days: 60
+
+judge:
+  # The first run has a backlog of ~1000 postings; at 200 a night it clears
+  # in about five nights, then the nightly delta is small. Raise to burn it
+  # down faster, lower to spend less of the Claude usage limit.
+  max_per_run: 200
+  location_policy: |
+    Location IS the screening criterion for this search. The candidate is
+    moving to the State of Hawaii and only wants roles located there. Rules:
+      - A role based on Oahu, Maui, Kauai, Molokai, Lanai or Hawaii Island,
+        including every military installation on them, is in scope. Never
+        downgrade for which island or for the commute.
+      - A role based anywhere outside Hawaii is a skip, however good the fit,
+        unless the posting explicitly allows working remotely from Hawaii.
+      - A multi-location posting counts only if Hawaii is one of the listed
+        locations.
+      - He needs no relocation assistance and will move at his own expense.
+        "Local candidates only" or "must currently reside in Hawaii" is a
+        red flag worth a maybe, not an automatic skip.
+      - Do not treat the move itself as a red flag.
+
+sources:
+  # Workday's search box matches location text, so the queries are place names.
+  workday_queries: [Hawaii, Honolulu, Oahu, Maui, Kauai, Hilo, Kona, Kapolei, Aiea, Pearl Harbor,
+                    Hickam, Schofield, Kaneohe, Camp Smith, Fort Shafter, Mililani, Wahiawa,
+                    Lihue, Kahului, Wailuku, Kihei]
+  workday_max_pages: 8
+  hn: false
+  remotive: false
+  remoteok: false
+  # USAJOBS filtered to Hawaii and opened to every occupational series, not just
+  # the IT ones: the prefilter's title_exclude does the narrowing. Needs
+  # USAJOBS_API_KEY in .env like the default search.
+  usajobs: true
+  usajobs_series: []
+  usajobs_locations: ["Hawaii"]
+  usajobs_max_pages: 5
+  newgrad: true
+  # NEOGOV (State of Hawaii, City & County of Honolulu, University of Hawaii)
+  # throttles bursts, so each run fetches full text for at most this many new
+  # postings; the rest are stored with their summary and filled in next run.
+  neogov_max_pages: 60
+  neogov_max_details: 120
+  successfactors_max_pages: 20
+  successfactors_max_details: 150

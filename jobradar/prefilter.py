@@ -60,6 +60,25 @@ def _min_years(desc: str) -> int | None:
     return best
 
 
+VAGUE_LOC_RE = re.compile(r"\b(\d+\s+locations|locations|multiple|various|remote|nationwide|anywhere)\b", re.I)
+
+
+def _place_in(key: str, text: str) -> bool:
+    """Substring match that must begin at a word boundary. Keys that start with
+    punctuation or a space (", hi", " hi,") are matched verbatim."""
+    k = key.lower()
+    if not k[:1].isalnum():
+        return k in text
+    return re.search(r"(?<![a-z0-9])" + re.escape(k), text) is not None
+
+
+def _vague_location(loc: str) -> bool:
+    """A location field that does not pin the posting to one place: empty,
+    "7 Locations", "Remote", or just a country. "USA - Maryland Heights, MO"
+    is not vague, it names somewhere else."""
+    return not loc.strip() or bool(VAGUE_LOC_RE.search(loc)) or bool(US_ONLY_RE.match(loc))
+
+
 def score(job: dict, rules: dict) -> tuple[int, bool, str]:
     title = " " + (job.get("title") or "").lower() + " "
     loc = (job.get("location") or "").lower()
@@ -87,7 +106,7 @@ def score(job: dict, rules: dict) -> tuple[int, bool, str]:
     if rules["title_include"] and not inc:
         return 0, False, "title not in target list"
     pts += 40
-    reasons.append(f"title:{inc[0]}")
+    reasons.append(f"title:{inc[0]}" if inc else "title:any")
 
     # Two-track ranking: cloud/SRE/infra titles are what the candidate is
     # competitive for, pure-SWE titles are reaches. Both pass, but the bonus and
@@ -122,6 +141,29 @@ def score(job: dict, rules: dict) -> tuple[int, bool, str]:
     non_us = any(m in loc for m in NON_US_MARKERS)
     looks_us = bool(US_COUNTRY_RE.search(raw_loc) or US_STATE_RE.search(raw_loc)
                     or any(s in loc for s in US_STATE_NAMES))
+    if rules.get("locations_only"):
+        if non_us and not looks_us and rules["reject_non_us"]:
+            return 0, False, f"non-US location ({loc[:40]})"
+        # A place-bound search (one state, one metro): the location field must
+        # name the target area. Multi-site postings often only list it in the
+        # text, so locations_desc_ok gets a second look at the description, at
+        # a lower score because "Hawaii" in a paragraph is weaker evidence than
+        # "Honolulu, HI" in the location field. Place names must start at a
+        # word boundary: a plain substring test made "Shiloh, IL" match "hilo".
+        ok = [k for k in rules["locations_ok"] if _place_in(k, loc)]
+        if ok:
+            pts += 25
+            reasons.append(f"loc:{ok[0].strip()}")
+        else:
+            # The text fallback only applies when the location field does not
+            # already name somewhere else: "Fort Meade, MD" with "Hawaii" in
+            # the boilerplate is not a Hawaii job, "7 Locations" might be.
+            dok = [k for k in rules.get("locations_desc_ok", []) if _place_in(k, desc)] if _vague_location(loc) else []
+            if not dok:
+                return 0, False, f"location outside target area ({loc[:40] or 'unknown'})"
+            pts += 15
+            reasons.append(f"loc:in-text:{dok[0].strip()}")
+        return _finish(job, rules, desc, age, pts, reasons)
     if non_us and not looks_us and rules["reject_non_us"]:
         # "Remote - Poland" and the Ashby isRemote flag on an India office both land here
         return 0, False, f"non-US location ({loc[:40]})"
@@ -151,6 +193,10 @@ def score(job: dict, rules: dict) -> tuple[int, bool, str]:
         pts += 5
         reasons.append("loc:other,desc-remote" if strict else "loc:other")
 
+    return _finish(job, rules, desc, age, pts, reasons)
+
+
+def _finish(job: dict, rules: dict, desc: str, age, pts: int, reasons: list) -> tuple[int, bool, str]:
     yrs = _min_years(desc)
     if yrs is not None and yrs >= rules["min_years_reject"]:
         return 0, False, f"requires {yrs}+ years"

@@ -1,10 +1,10 @@
 """Local dashboard: browse verdicts, mark applied/dismissed, read reasoning.
-Runs on 127.0.0.1 only."""
+One tab per search (default + every config.NAME.yaml). Runs on 127.0.0.1 only."""
 import json
 
-from flask import Flask, redirect, render_template_string, request, url_for
+from flask import Flask, abort, redirect, render_template_string, request, url_for
 
-from . import db
+from . import config, db
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>jobradar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,6 +14,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,Sego
 main{max-width:1000px;margin:0 auto;padding:20px 16px}
 a{color:#8ab4f8} h1{font-size:20px;margin:0 0 10px;display:flex;gap:14px;align-items:baseline}
 h1 small{color:var(--mut);font-weight:400;font-size:13px}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap} nav.tabs a{padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mut);text-decoration:none;font-size:13px}
+nav.tabs a.on{color:var(--fg);border-color:#8ab4f8;background:#151c2b}
 form.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
 select,input,button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
 button{cursor:pointer} button.ap{border-color:var(--ap)} button.dm{border-color:#f85149} button.sv{border-color:var(--mb)}
@@ -31,8 +33,10 @@ header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:6px} pre{white-space:pre-wrap;font:13px/1.4 ui-monospace,Consolas,monospace;color:#c9d1d9;background:#0b0d11;padding:10px;border-radius:6px;max-height:420px;overflow:auto}
 @media(max-width:640px){.cols{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>jobradar <small id="counts">{{ counts.apply }} apply · {{ counts.maybe }} maybe · {{ counts.skip }} skip · {{ counts.unjudged }} unjudged · {{ counts.total }} total</small></h1>
+{% if searches|length > 1 %}<nav class="tabs">{% for s in searches %}<a class="{{ 'on' if s==search }}" href="{{ url_for('index') }}?search={{ s }}">{{ s }}</a>{% endfor %}</nav>{% endif %}
+<h1>jobradar{% if search != default_search %} · {{ search }}{% endif %} <small id="counts">{{ counts.apply }} apply · {{ counts.maybe }} maybe · {{ counts.skip }} skip · {{ counts.unjudged }} unjudged · {{ counts.total }} total</small></h1>
 <form class="f" method="get">
+  <input type="hidden" name="search" value="{{ search }}">
   <select name="verdict"><option value="">apply+maybe</option>{% for v in ['apply','maybe','skip'] %}<option value="{{v}}" {{ 'selected' if v==f.verdict }}>{{v}}</option>{% endfor %}<option value="all" {{ 'selected' if f.verdict=='all' }}>all judged</option></select>
   <select name="status"><option value="new" {{ 'selected' if f.status=='new' }}>new</option><option value="saved" {{ 'selected' if f.status=='saved' }}>saved</option><option value="applied" {{ 'selected' if f.status=='applied' }}>applied</option><option value="dismissed" {{ 'selected' if f.status=='dismissed' }}>dismissed</option><option value="" {{ 'selected' if f.status=='' }}>any status</option></select>
   <input name="q" placeholder="search title/company" value="{{ f.q }}">
@@ -120,8 +124,15 @@ def _counts(con) -> dict:
 def create_app() -> Flask:
     app = Flask(__name__)
 
+    def _search():
+        s = request.args.get("search") or config.search()
+        if s not in config.list_searches():
+            abort(404, f"no such search '{s}'")
+        return s
+
     @app.get("/")
     def index():
+        search = _search()
         f = {"verdict": request.args.get("verdict", ""), "status": request.args.get("status", "new"),
              "q": request.args.get("q", ""), "minfit": request.args.get("minfit", "")}
         where, args = [], []
@@ -137,21 +148,26 @@ def create_app() -> Flask:
             where.append("(title LIKE ? OR company LIKE ?)"); args += [f"%{f['q']}%"] * 2
         if f["minfit"]:
             where.append("fit_score >= ?"); args.append(int(f["minfit"]))
-        with db.connect() as con:
+        with db.connect(search) as con:
             rows = [dict(r) for r in con.execute(
                 f"SELECT * FROM jobs WHERE {' AND '.join(where)} ORDER BY CASE verdict WHEN 'apply' THEN 0 WHEN 'maybe' THEN 1 ELSE 2 END, fit_score DESC, judged_at DESC LIMIT 300", args)]
             counts = _counts(con)
         for r in rows:
             r["mp"] = json.loads(r.get("match_points") or "[]")
             r["rf"] = json.loads(r.get("red_flags") or "[]")
-        return render_template_string(PAGE, rows=rows, counts=counts, f=f, qs=request.query_string.decode())
+        qs = request.query_string.decode()
+        if "search=" not in qs:
+            qs = f"search={search}" + ("&" + qs if qs else "")
+        return render_template_string(PAGE, rows=rows, counts=counts, f=f, qs=qs, search=search,
+                                      searches=config.list_searches(), default_search=config.DEFAULT_SEARCH)
 
     @app.post("/job/<jid>/status")
     def set_status(jid):
+        search = _search()
         st = request.form.get("status", "new")
         if st not in ("new", "applied", "dismissed", "saved"):
             return "bad status", 400
-        with db.connect() as con:
+        with db.connect(search) as con:
             con.execute("UPDATE jobs SET status=?, status_at=? WHERE id=?", (st, db.now(), jid))
             counts = _counts(con)
         if request.headers.get("X-Requested-With") == "fetch":
