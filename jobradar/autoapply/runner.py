@@ -161,7 +161,8 @@ def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
     if ids:
         rows = con.execute(f"SELECT * FROM jobs WHERE id IN ({','.join('?' * len(ids))})", ids).fetchall()
         return [dict(r) for r in rows]
-    done = "" if retry else "AND id NOT IN (SELECT job_id FROM applications WHERE outcome IN ('submitted','held','skipped'))"
+    done = "" if retry else ("AND id NOT IN (SELECT job_id FROM applications WHERE outcome IN ('submitted','held','skipped','closed')) "
+                             "AND id NOT IN (SELECT job_id FROM applications WHERE outcome='failed' GROUP BY job_id HAVING COUNT(*) >= 2)")
     q = f"SELECT * FROM jobs WHERE verdict='apply' AND status='new' {done} ORDER BY fit_score DESC, first_seen DESC"
     sent = {(r[0] or "", r[1] or "") for r in con.execute(
         "SELECT lower(company), lower(title) FROM jobs WHERE id IN (SELECT job_id FROM applications WHERE outcome='submitted')")}

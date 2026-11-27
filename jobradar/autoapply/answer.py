@@ -288,6 +288,7 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
             continue
         if q["kind"] in ("combobox", "typeahead") and _rule(TEXT_RULES, label) == "location":
             q["kind"], q["fact"], q["prefer"] = "typeahead", "location", facts.get("state")
+            q["alts"] = [x for x in (facts.get("state"), facts.get("state_code"), facts.get("country"), "United States of America", "USA", "US") if x]
             if facts.get("city"):
                 fills[q["id"]] = facts["city"]
             elif q["required"]:
