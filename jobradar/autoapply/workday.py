@@ -411,12 +411,18 @@ def fill(page, q: dict, value) -> None:
             want = str(path[min(depth, len(path) - 1)])
             opts = _options(page)
             i = _match(opts, want)
-            if i is None and depth == 0:
+            if q.get("prefer") and opts:
+                both = [n for n, o in enumerate(opts) if want.lower() in o.lower() and q["prefer"].lower() in o.lower()]
+                i = both[0] if both else i
+            if (i is None or q.get("prefer")) and depth == 0:
                 _type(inp, want)
                 inp.press("Enter")
-                time.sleep(1.5)
+                time.sleep(2)
                 opts = _options(page)
                 i = _match(opts, want)
+                if q.get("prefer"):
+                    both = [n for n, o in enumerate(opts) if q["prefer"].lower() in o.lower()]
+                    i = both[0] if both else i
             if i is None and depth > 0 and opts:
                 i = 0
             if i is None:
@@ -667,13 +673,16 @@ def experience_extra(applicant: dict):
             e = jobs[i] if i < len(jobs) else {}
             return {
                 "jobTitle": e.get("title"), "companyName": e.get("company"), "location": e.get("location") or "",
-                "currentlyWorkHere": "", "roleDescription": "",
+                "currentlyWorkHere": "", "roleDescription": e.get("description") or "",
                 "startDate": (_month(e.get("start_month")), e.get("start_year")),
                 "endDate": (_month(e.get("end_month")), e.get("end_year")),
             }.get(q["key"])
         e = schools[i] if i < len(schools) else {}
         k = q["key"].lower()
         if "school" in k or "university" in k or "institution" in k:
+            if q["kind"] == "prompt":
+                q["prefer"] = e.get("school_prefer")
+                return e.get("school") or e.get("school_name")
             return e.get("school_name") or e.get("school")
         if "degree" in k:
             return e.get("degree")
