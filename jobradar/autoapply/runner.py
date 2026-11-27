@@ -287,7 +287,19 @@ def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=Fal
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
             for i, job in enumerate(jobs):
                 label = f"{job.get('company') or ''} {job.get('title') or ''}".strip() or job["url"]
-                outcome = apply_one(page, con, job, applicant, companies, opts)
+                try:
+                    outcome = apply_one(page, con, job, applicant, companies, opts)
+                except Exception as e:
+                    outcome = "failed"
+                    try:
+                        _record(con, job, "failed", f"error: {str(e).splitlines()[0][:200]}", {})
+                    except Exception:
+                        pass
+                    try:
+                        page.close()
+                    except Exception:
+                        pass
+                    page = ctx.new_page()
                 counts[outcome] = counts.get(outcome, 0) + 1
                 if console:
                     console.print(f"[{i + 1}/{len(jobs)}] {outcome:9} {label}")
