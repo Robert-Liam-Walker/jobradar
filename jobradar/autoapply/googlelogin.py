@@ -68,11 +68,20 @@ def login(page, email: str, password: str, wait_2fa: int = 120) -> str:
     time.sleep(random.uniform(0.3, 0.7))
     _human_type(page, password)
     time.sleep(random.uniform(0.4, 0.9))
+    if pw.input_value() != password:
+        return f"typed password did not match ({len(pw.input_value())} of {len(password)} chars); not submitted"
     _click_next(page)
     deadline = time.time() + wait_2fa
+    tapped = False
     while time.time() < deadline:
         time.sleep(2)
         url = page.url
+        if "/challenge/selection" in url and not tapped:
+            opt = page.get_by_text("Tap Yes on your phone", exact=False)
+            if opt.count():
+                opt.first.click()
+                tapped = True
+                continue
         if "myaccount.google.com" in url or "/about/careers" in url:
             return "signed in"
         body = page.inner_text("body")

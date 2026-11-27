@@ -2821,16 +2821,81 @@ workday:
     name: Capital Power
     site: External
     wd: wd10
+  cardinalhealth:
+    light: true
+    name: Cardinal Health
+    site: EXT
+    wd: wd1
+  caresource:
+    light: true
+    name: CareSource
+    site: caresource
+    wd: wd1
+  carmax:
+    light: true
+    name: CarMax
+    site: External
+    wd: wd1
+  carrier:
+    light: true
+    name: Carrier Global
+    site: jobs
+    wd: wd5
+  cboe:
+    light: true
+    name: Cboe
+    site: External_Career_CBOE
+    wd: wd1
+  cbrands:
+    light: true
+    name: Constellation Brands
+    site: CBI_External_Careers
+    wd: wd5
+  cccis:
+    light: true
+    name: CCC Intelligent Solutions
+    site: broadbean_external
+    wd: wd1
+  ccf:
+    light: true
+    name: Cleveland Clinic
+    site: ClevelandClinicCareers
+    wd: wd1
+  cdk:
+    light: true
+    name: CDK Global
+    site: CDK
+    wd: wd1
   cdpq:
     light: true
     name: CDPQ
     site: CDPQ
     wd: wd10
+  cenhud:
+    light: true
+    name: Central Hudson
+    site: cenhud
+    wd: wd5
   centier:
     light: true
     name: Centier Bank
     site: centierbankcareers
     wd: wd501
+  centific:
+    light: true
+    name: Centific
+    site: Centific_Global
+    wd: wd1
+  cerence:
+    light: true
+    name: Cerence
+    site: Cerence
+    wd: wd5
+  chartermfg:
+    light: true
+    name: Charter Manufacturing
+    site: Charter_Careers
+    wd: wd5
   chathamfinancial:
     light: true
     name: Chatham Financial
@@ -2840,31 +2905,126 @@ workday:
     name: Chevron (Houston)
     site: jobs
     wd: wd5
+  chrobinson:
+    light: true
+    name: C.H. Robinson
+    site: CHRobinson
+    wd: wd5
+  churchdwight:
+    light: true
+    name: Church & Dwight
+    site: chdcareers
+    wd: wd1
+  ciena:
+    light: true
+    name: Ciena
+    site: Careers
+    wd: wd5
+  cincinnatichildrens:
+    light: true
+    name: Cincinnati Children’s Hospital and Medical Center
+    site: careersatcincinnatichildrens
+    wd: wd5
   cir:
     light: true
     name: Cirrus Logic
     site: CIR_External_Career_Site
     wd: wd108
+  cisco:
+    light: true
+    name: Cisco
+    site: cisco_careers
+    wd: wd5
   cisive:
     light: true
     name: Cisive
     site: Cisive
     wd: wd108
+  citi:
+    light: true
+    name: Citi
+    site: '2'
+    wd: wd5
+  citjpl:
+    light: true
+    name: NASA Jet Propulsion Laboratory
+    site: Jobs
+    wd: wd5
+  clarios:
+    light: true
+    name: Clarios
+    site: clarioscareers
+    wd: wd5
+  clearwateranalytics:
+    light: true
+    name: Clearwater Analytics
+    site: Clearwater_Analytics_Careers
+    wd: wd1
+  cmegroup:
+    light: true
+    name: CME Group
+    site: cme_careers
+    wd: wd1
   cmu:
     light: true
     name: Nokia
     site: cmu
     wd: wd115
+  cna:
+    light: true
+    name: CNA Insurance
+    site: CNA_Careers
+    wd: wd1
+  cohesity:
+    light: true
+    name: Cohesity
+    site: Cohesity_Careers
+    wd: wd5
+  collectorsuniverse:
+    light: true
+    name: Collectors
+    site: collectors
+    wd: wd1
+  compassion:
+    light: true
+    name: Compassion International
+    site: compassioncareers
+    wd: wd5
+  comscore:
+    light: true
+    name: Comscore
+    site: External
+    wd: wd5
   conehealth:
     light: true
     name: Cone Health
     site: cone_health-careers
     wd: wd12
+  connect:
+    light: true
+    name: ZT Systems
+    site: ztsystemscareers
+    wd: wd1
   copart:
     light: true
     name: Copart
     site: copart
     wd: wd12
+  corpartners:
+    light: true
+    name: Envista Forensics
+    site: Envista
+    wd: wd5
+  costar:
+    light: true
+    name: CoStar Group
+    site: Costar_Campus
+    wd: wd1
+  cranecompany:
+    light: true
+    name: Crane Co.
+    site: Careers
+    wd: wd5
   crowdstrike:
     name: CrowdStrike (Austin)
     site: crowdstrikecareers
@@ -2874,6 +3034,11 @@ workday:
     name: Crowe
     site: external_careers
     wd: wd12
+  csiweb:
+    light: true
+    name: CSI
+    site: CSI_Careers
+    wd: wd1
   directsupply:
     light: true
     name: Direct Supply
