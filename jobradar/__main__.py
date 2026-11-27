@@ -198,6 +198,12 @@ def cmd_apply(a, cfg):
     return s
 
 
+def cmd_vault(a, cfg):
+    from . import vault
+    done = vault.lock() if a.action == "lock" else vault.unlock()
+    console.print(f"{a.action}ed: {', '.join(done) or 'nothing'}")
+
+
 def cmd_schedule(a, cfg):
     from . import schedule
     if a.action == "install":
@@ -268,6 +274,10 @@ def main(argv=None):
     s.add_argument("--headless", action="store_true", help="no visible browser window")
     s.add_argument("--retry", action="store_true", help="include postings already submitted or held")
     s.set_defaults(fn=cmd_apply)
+
+    s = sp.add_parser("vault", help="lock = encrypt applicant.yaml, .env and Workday accounts into vault/; unlock = decrypt them here")
+    s.add_argument("action", choices=["lock", "unlock"])
+    s.set_defaults(fn=cmd_vault)
 
     s = sp.add_parser("schedule", help="nightly Task Scheduler entry")
     s.add_argument("action", choices=["install", "remove", "status"]); s.add_argument("--time", default="02:00")

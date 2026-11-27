@@ -154,3 +154,12 @@ account password) in `.env`, `apply` reads the code over IMAP, enters it and
 submits; without them those postings are held. Greenhouse work history and
 education come from `history.employment` / `history.education` in
 `applicant.yaml`, and `apply` clicks "Add another" until every entry has a row.
+
+## Vault (personal files across machines)
+
+`applicant.yaml`, `.env` and the Workday account passwords are git-ignored.
+`python -m jobradar vault lock` encrypts them into `vault/*.enc` (committed)
+with the key in `.vault.key` (git-ignored, created on first lock). On another
+machine, put the same key in `.vault.key` (or `JOBRADAR_VAULT_KEY`) and run
+`python -m jobradar vault unlock`. Unlock merges `.env` and the Workday
+accounts with what is already there instead of overwriting.

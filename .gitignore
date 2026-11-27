@@ -4,3 +4,4 @@ __pycache__/
 .env
 applicant.yaml
 .venv/
+.vault.key
