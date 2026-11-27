@@ -43,6 +43,7 @@ DEFAULTS = {
     },
     "sources": {
         "workday_queries": ["software engineer"], "workday_max_pages": 3,
+        "workday_queries_light": ["engineer", "analyst", "support", "sales engineer", "graduate", "administrator"],
         "hn": True, "remotive": True, "remoteok": True,
         "usajobs": True,
         "usajobs_series": ["2210", "0854", "1550"],

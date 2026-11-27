@@ -29,7 +29,8 @@ def fetch_all(cfg: dict, con, only: set[str] | None = None) -> dict:
         tasks += [(f"ashby:{s}", lambda s=s, m=m: ashby.fetch(s, m.get("name"))) for s, m in (companies.get("ashby") or {}).items()]
     if want("workday"):
         tasks += [(f"workday:{t}", lambda t=t, m=m: workday.fetch(t, m["wd"], m["site"], m.get("name", t),
-                                                                 scfg["workday_queries"], scfg["workday_max_pages"], known))
+                                                                 scfg["workday_queries_light"] if m.get("light") else scfg["workday_queries"],
+                                                                 2 if m.get("light") else scfg["workday_max_pages"], known))
                   for t, m in (companies.get("workday") or {}).items()]
     if want("neogov"):
         tasks += [(f"neogov:{a}", lambda a=a, m=m: neogov.fetch(a, m.get("name", a), m.get("host", "www.governmentjobs.com"),

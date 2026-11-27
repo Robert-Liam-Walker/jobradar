@@ -672,6 +672,13 @@ def experience_extra(applicant: dict):
                 "endDate": (_month(e.get("end_month")), e.get("end_year")),
             }.get(q["key"])
         e = schools[i] if i < len(schools) else {}
+        k = q["key"].lower()
+        if "school" in k or "university" in k or "institution" in k:
+            return e.get("school_name") or e.get("school")
+        if "degree" in k:
+            return e.get("degree")
+        if "field" in k or "study" in k or "major" in k:
+            return e.get("discipline")
         return {
             "schoolName": e.get("school_name") or e.get("school"), "degree": e.get("degree"),
             "fieldOfStudy": e.get("discipline"), "gradeAverage": e.get("gpa") or "",

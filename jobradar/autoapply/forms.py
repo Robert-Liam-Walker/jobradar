@@ -225,8 +225,18 @@ def fill(page, q: dict, value, resume_path: str | None = None) -> None:
         page.locator(f'[data-jr="{q["id"]}"]').select_option(label=value, timeout=5000)
         return
     if kind in ("combobox", "typeahead"):
-        _choose_combobox(page, q["id"], str(value), kind == "typeahead", q.get("prefer"))
-        return
+        tries = [str(value)]
+        if "," in str(value):
+            tries.append(str(value).split(",")[0].strip())
+        tries += [a for a in q.get("alts") or [] if a not in tries]
+        err = None
+        for t in tries:
+            try:
+                _choose_combobox(page, q["id"], t, kind == "typeahead", q.get("prefer"))
+                return
+            except Exception as e:
+                err = e
+        raise err
     if kind == "yesno":
         page.locator(f'[data-jr="{q["id"]}"]').get_by_role("button", name=str(value), exact=True).click(timeout=5000)
         return

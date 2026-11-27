@@ -35,11 +35,12 @@ TEXT_RULES = [
     (r"on target earnings|\bote\b", "ote"),
     (r"salary|compensation|pay expectation|desired (base|pay)", "salary_expectation"),
     (r"start date(?! (month|year))|available to start|earliest start|when (can|could) you start|availability to start", "start_date"),
-    (r"^(current )?(location|city)|where are you (located|based)|city.*state|location \(city\)", "location"),
+    (r"^(current )?(location|city)|where are you (currently )?(located|based|living)|current location|city.*state|location \(city\)", "location"),
     (r"school|university|college", "school"),
     (r"degree", "degree"),
     (r"graduat", "graduation"),
 ]
+HOW_HEARD_ALTS = ["Company website", "Company careers", "Careers page", "Career site", "Website", "Job board", "Online", "Other"]
 SKIP_TEXT = re.compile(r"twitter|\bx \(formerly|^custom$|middle name|suffix|address line 2|apartment|suite", re.I)
 CHOICE_RULES = [(r"^country\b|country code|^country\*?$", ("country",)), (r"^state\b|province", ("state", "state_code"))]
 SENSITIVE = re.compile(
@@ -301,6 +302,8 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
                 v = fact_value(key, q, facts)
                 if v:
                     fills[q["id"]] = v
+                    if key == "how_heard":
+                        q["alts"] = HOW_HEARD_ALTS
                 elif q["required"]:
                     holds.append(f"missing fact '{key}' for required field: {label}")
                 continue

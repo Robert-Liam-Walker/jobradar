@@ -1,166 +1,2329 @@
-# Company boards to pull from. Every entry here was probed and returned
-# postings on 2026-09-05. Add your own with
-#   python -m jobradar companies add greenhouse <slug>
-# (it probes the slug first) or edit by hand. `name` is what reports show.
-greenhouse:
-  affirm: {name: Affirm}
-  airbnb: {name: Airbnb}
-  akunacapital: {name: Akuna Capital}
-  alloy: {name: Alloy}
-  andurilindustries: {name: Anduril}
-  anthropic: {name: Anthropic}
-  apptronik: {name: Apptronik (Austin)}
-  asana: {name: Asana}
-  assemblyai: {name: AssemblyAI}
-  attentive: {name: Attentive}
-  axon: {name: Axon}
-  betterment: {name: Betterment}
-  brex: {name: Brex}
-  buildkite: {name: Buildkite}
-  carbon: {name: Carbon}
-  carta: {name: Carta}
-  checkr: {name: Checkr}
-  chime: {name: Chime}
-  circleci: {name: CircleCI}
-  cloudflare: {name: Cloudflare}
-  cockroachlabs: {name: Cockroach Labs}
-  coinbase: {name: Coinbase}
-  coreweave: {name: CoreWeave}
-  coursera: {name: Coursera}
-  cribl: {name: Cribl}
-  databricks: {name: Databricks}
-  datadog: {name: Datadog}
-  discord: {name: Discord}
-  dropbox: {name: Dropbox}
-  duolingo: {name: Duolingo}
-  elastic: {name: Elastic}
-  epicgames: {name: Epic Games}
-  faire: {name: Faire}
-  fastly: {name: Fastly}
-  fictiv: {name: Fictiv}
-  figma: {name: Figma}
-  fivetran: {name: Fivetran}
-  flexport: {name: Flexport}
-  flowtraders: {name: Flow Traders}
-  formlabs: {name: Formlabs}
-  gitlab: {name: GitLab}
-  grafanalabs: {name: Grafana Labs}
-  gusto: {name: Gusto}
-  honeycomb: {name: Honeycomb}
-  imc: {name: IMC Trading}
-  instacart: {name: Instacart}
-  intercom: {name: Intercom}
-  janestreet: {name: Jane Street}
-  jfrog: {name: JFrog}
-  jumptrading: {name: Jump Trading}
-  kodiak: {name: Kodiak Robotics}
-  lattice: {name: Lattice}
-  lucidmotors: {name: Lucid Motors}
-  lyft: {name: Lyft}
-  mercury: {name: Mercury}
-  mongodb: {name: MongoDB}
-  neuralink: {name: Neuralink}
-  newrelic: {name: New Relic}
-  nuro: {name: Nuro}
-  okta: {name: Okta}
-  pagerduty: {name: PagerDuty}
-  peloton: {name: Peloton}
-  pinterest: {name: Pinterest}
-  planetscale: {name: PlanetScale}
-  point72: {name: Point72}
-  postman: {name: Postman}
-  purestorage: {name: Pure Storage}
-  reddit: {name: Reddit}
-  relativity: {name: Relativity}
-  robinhood: {name: Robinhood}
-  roblox: {name: Roblox}
-  rocketlab: {name: Rocket Lab}
-  rubrik: {name: Rubrik}
-  samsara: {name: Samsara}
-  scaleai: {name: Scale AI}
-  sofi: {name: SoFi}
-  spacex: {name: SpaceX}
-  squarespace: {name: Squarespace}
-  stripe: {name: Stripe}
-  sumologic: {name: Sumo Logic}
-  tailscale: {name: Tailscale}
-  toast: {name: Toast}
-  togetherai: {name: Together AI}
-  twilio: {name: Twilio}
-  twitch: {name: Twitch}
-  udemy: {name: Udemy}
-  upstart: {name: Upstart}
-  vercel: {name: Vercel}
-  verkada: {name: Verkada}
-  virtu: {name: Virtu Financial}
-  waymo: {name: Waymo}
-  wayve: {name: Wayve}
-  xometry: {name: Xometry}
-  zscaler: {name: Zscaler}
-lever:
-  gopuff: {name: Gopuff}
-  palantir: {name: Palantir}
-  shieldai: {name: Shield AI}
-  spotify: {name: Spotify}
-  zoox: {name: Zoox}
+# Company boards to pull from. Entries marked light: true were added 2026-11-27 from boards linked in the
+# new-grad feeds and use workday_queries_light. Add more with `python -m jobradar companies add`.
 ashby:
-  1password: {name: 1Password}
-  airbyte: {name: Airbyte}
-  anrok: {name: Anrok}
-  applied: {name: Applied Intuition}
-  astronomer: {name: Astronomer}
-  benchling: {name: Benchling}
-  cerebras: {name: Cerebras}
-  clickhouse: {name: ClickHouse}
-  coder: {name: Coder}
-  cognition: {name: Cognition}
-  cursor: {name: Cursor}
-  deepgram: {name: Deepgram}
-  drata: {name: Drata}
-  elevenlabs: {name: ElevenLabs}
-  harvey: {name: Harvey}
-  headway: {name: Headway}
-  hex: {name: Hex}
-  linear: {name: Linear}
-  modal: {name: Modal}
-  notion: {name: Notion}
-  numeric: {name: Numeric}
-  openai: {name: OpenAI}
-  perplexity: {name: Perplexity}
-  poolside: {name: Poolside}
-  prefect: {name: Prefect}
-  railway: {name: Railway}
-  ramp: {name: Ramp}
-  render: {name: Render}
-  replit: {name: Replit}
-  rho: {name: Rho}
-  rula: {name: Rula}
-  saronic: {name: Saronic (Austin)}
-  secureframe: {name: Secureframe}
-  sierra: {name: Sierra}
-  skydio: {name: Skydio}
-  supabase: {name: Supabase}
-  talkiatry: {name: Talkiatry}
-  thinkingmachines: {name: Thinking Machines}
-  vanta: {name: Vanta}
-  watershed: {name: Watershed}
-  writer: {name: Writer}
-  zip: {name: Zip}
-# Workday: key is the tenant; each needs its wdN host and career-site name.
+  1password:
+    name: 1Password
+  1x:
+    name: 1X
+  42dot:
+    name: 42dot
+  abridge:
+    name: Abridge
+  abundant:
+    name: Abundant
+  aescape:
+    name: Aescape
+  afterquery:
+    name: AfterQuery
+  agzen:
+    name: AgZen
+  airbyte:
+    name: Airbyte
+  allen-control-systems:
+    name: Allen Control Systems
+  ambral:
+    name: Ambral
+  ami:
+    name: Protective Life
+  amplify:
+    name: Amplify
+  ande:
+    name: Techtronic Industries (TTI)
+  anrok:
+    name: Anrok
+  antares:
+    name: Antares Nuclear
+  anthelioncap:
+    name: Anthelion Capital
+  apex-technology-inc:
+    name: Apex
+  applied:
+    name: Applied Intuition
+  architect:
+    name: agiloft
+  ariesglobal:
+    name: Aries Global
+  armadin:
+    name: Armadin
+  artificialanalysis:
+    name: Artificial Analysis
+  astera:
+    name: Astera Labs
+  astro-mechanica:
+    name: Astro Mechanica
+  astronomer:
+    name: Astronomer
+  atalanta:
+    name: Atalanta
+  auctor:
+    name: Auctor
+  aurelian:
+    name: Aurelian
+  aurora-operations-inc:
+    name: Aurora Innovation
+  axiommath:
+    name: Axiom Math
+  ayosemi:
+    name: Ayo Semiconductor
+  backbone:
+    name: Backbone Systems
+  bagsfm:
+    name: Bags
+  barnes:
+    name: Barnes & Thornburg
+  base-power:
+    name: Base Power
+  baseten:
+    name: Baseten
+  basis-research:
+    name: Basis Research Institute
+  bedrock-robotics:
+    name: Bedrock Robotics
+  benchling:
+    name: Benchling
+  bild-ai:
+    name: Bild AI
+  blissway:
+    name: Blissway
+  blp-digital:
+    name: blp
+  bobyard:
+    name: Bobyard
+  bracket-bot:
+    name: Bracket Bot
+  brainco:
+    name: Brain Corp
+  bridgeneurotech:
+    name: Bridge Neurotech
+  bridger:
+    name: Bridger
+  build-ai:
+    name: Build AI
+  careers.mural:
+    name: Mural
+  category-labs:
+    name: Category Labs
+  cerebras:
+    name: Cerebras
+  certa:
+    name: National Laboratory of the Rockies
+  chalk:
+    name: Chalk
+  chartahealth:
+    name: Charta Health
+  cheiron:
+    name: Cheiron
+  circleback:
+    name: Circleback
+  clickhouse:
+    name: ClickHouse
+  cobot:
+    name: Collaborative Robotics
+  coder:
+    name: Coder
+  cogent-security:
+    name: Cogent Security
+  cognition:
+    name: Cognition
+  cohere:
+    name: Cohere
+  collinear-ai:
+    name: Collinear AI
+  colonist:
+    name: Colonist
+  commure:
+    name: Commure
+  composio:
+    name: Composio
+  conductorai:
+    name: ConductorAI
+  constellationspace:
+    name: Constellation Space
+  contoro:
+    name: Contoro
+  conveo:
+    name: Conveo.ai
+  cowboyspace:
+    name: Cowboy Space
+  creatify:
+    name: Creatify
+  crusoe:
+    name: Crusoe
+  ctgt:
+    name: CTGT
+  cursor:
+    name: Cursor
+  cylake-inc:
+    name: Cylake
+  cyvl:
+    name: Cyvl
+  dandy:
+    name: Dandy
+  decagon:
+    name: Decagon
+  dedalus-labs:
+    name: Dedalus Labs
+  deepgram:
+    name: Deepgram
+  designrulesco:
+    name: The Design Rules Company
+  dexmate:
+    name: Dexmate
+  didero:
+    name: Didero
+  discernis:
+    name: Discernis
+  dome-systems-inc:
+    name: Dome Systems Inc
+  drata:
+    name: Drata
+  drivewealth:
+    name: DriveWealth
+  droyd:
+    name: Droyd Robotics
+  dryft:
+    name: Dryft
+  dyna-robotics:
+    name: Dyna Robotics
+  eightsleep:
+    name: Eight Sleep
+  elevenlabs:
+    name: ElevenLabs
+  ellipsislabs:
+    name: Ellipsis Labs
+  elveo:
+    name: Elveo
+  ema:
+    name: ClickUp
+  embedding-vc:
+    name: Embedding VC
+  emerald-ai:
+    name: Emerald AI
+  endeavorai:
+    name: endeavorai.com
+  engramme:
+    name: Engramme
+  espa:
+    name: Espa AI
+  etched:
+    name: Etched
+  exa:
+    name: FlexAI
+  fab2:
+    name: Fab2
+  fanvue.com:
+    name: Fanvue
+  faros-ai:
+    name: Faros AI
+  feathery:
+    name: Feathery
+  fellowai:
+    name: Fellow
+  first-resonance:
+    name: First Resonance
+  flagright.com:
+    name: Flagright
+  flint:
+    name: Flint
+  focused:
+    name: Focused
+  formulary:
+    name: Formulary Financial
+  fortell:
+    name: Fortell
+  forus:
+    name: Forus
+  foundationhealthcareers:
+    name: Foundation Health
+  fs-studio:
+    name: FS Studio
+  fsh:
+    name: FSH Technologies
+  fuel-cycle:
+    name: Fuel Cycle
+  gecko-robotics:
+    name: Gecko Robotics
+  generalintuition-medal:
+    name: Generalintuition Medal
+  generalist:
+    name: Generalist
+  generaltranslation:
+    name: General Translation
+  generate:
+    name: Generate Capital
+  genesis:
+    name: IntelliGenesis
+  genesis-molecular-ai:
+    name: Genesis Molecular AI
+  geniusai:
+    name: Genius AI
+  genmd:
+    name: GenMD
+  georgian:
+    name: Georgian Partners Growth
+  goaly:
+    name: Goaly
+  gradientrobotics:
+    name: Gradient Robotics
+  graymatter-robotics:
+    name: GrayMatter Robotics
+  gritt:
+    name: Gritt Robotics Inc
+  hadrian-automation:
+    name: Hadrian
+  handshake:
+    name: Handshake
+  happyrobot.ai:
+    name: Happyrobot
+  harvey:
+    name: Harvey
+  havocai:
+    name: HavocAI
+  headway:
+    name: Headway
+  heliux:
+    name: Heliux
+  heron-power:
+    name: Heron Power
+  hex:
+    name: Hex
+  hiverge:
+    name: Hiverge
+  hooglee:
+    name: Hooglee
+  hookmusic:
+    name: Hookmusic
+  horizon3ai:
+    name: Horizon3.ai
+  hoyoverse:
+    name: HoYoverse
+  hubs.is:
+    name: Hubs.is
+  human-computer-lab:
+    name: Human Computer Lab
+  humanoid:
+    name: Humanoid
+  hyphenate:
+    name: Hyphenate
+  iambic-therapeutics:
+    name: Iambic Therapeutics
+  ibotta:
+    name: ibotta
+  icon:
+    name: Icon
+  idler:
+    name: Idler
+  illumio:
+    name: Illumio
+  inferact:
+    name: Inferact
+  instil:
+    name: Instil Software Ltd
+  integrate:
+    name: Rolls-Royce
+  interplay:
+    name: Interplay
+  inworld-ai:
+    name: Inworld AI
+  isembard:
+    name: Isembard
+  jampack-ai:
+    name: Jampack AI
+  julius:
+    name: Julius AI
+  k-id:
+    name: k-ID
+  kalshi:
+    name: Kalshi
+  karman%20industries:
+    name: Karman Industries
+  keplar:
+    name: Keplar
+  keyrock:
+    name: Keyrock
+  kira:
+    name: Kira Learning
+  koahlabs:
+    name: Koah
+  kobalt%20labs:
+    name: Kobalt Labs
+  kognitos:
+    name: Kognitos
+  kos.ai:
+    name: kos.ai
+  lambda:
+    name: Lambda
+  laminar-jobs:
+    name: Laminar
+  latent%20defense:
+    name: Latent Defense
+  leantechniques:
+    name: Lean TECHniques
+  legal-500:
+    name: Legal 500
+  lendable:
+    name: Lendable
+  light-inc:
+    name: Light
+  lilt-production:
+    name: Lilt
+  linear:
+    name: Linear
+  linkup:
+    name: Linkup
+  liquid:
+    name: Liquid
+  liquid-ai:
+    name: Liquid AI
+  litmushiring:
+    name: Litmus
+  logiqal:
+    name: Logiqal
+  lucidcomputing:
+    name: Lucid Computing
+  mach9:
+    name: Mach9
+  machinacognita:
+    name: Machina Cognita Technologies
+  madhive:
+    name: Madhive
+  makai-labs:
+    name: Makai Labs
+  makermaker.ai:
+    name: MakerMaker
+  marianaminerals:
+    name: Mariana Minerals
+  maticrobots:
+    name: Matic
+  maxinsights:
+    name: Maxinsights
+  meow:
+    name: Meow
+  mercor:
+    name: Mercor
+  meshy:
+    name: Meshy
+  metalenz:
+    name: Metalenz
+  metamorphic:
+    name: Metamorphic
+  metaview:
+    name: Metaview
+  meticulous:
+    name: Meticulous
+  mistral.ai:
+    name: Mistral AI
+  moab:
+    name: Moab
+  modal:
+    name: Modal
+  monogram:
+    name: Monogram
+  morse-micro:
+    name: Morse Micro
+  mossrobotics:
+    name: Moss
+  multiplyai:
+    name: Multiply
+  neocognition:
+    name: NeoCognition
+  netholabs:
+    name: Netholabs
+  nexttoken:
+    name: NextToken
+  nexus-cognitive:
+    name: Nexus Cognitive Technologies
+  nexus-intelligence:
+    name: Nexus Intelligence
+  niural:
+    name: Niural
+  nooks:
+    name: Nooks
+  normalcomputing:
+    name: Normal Computing
+  northwoodspace:
+    name: Northwood Space
+  notion:
+    name: Notion
+  nova-talent:
+    name: Nova Talent
+  npx:
+    name: Nuclear Promise X
+  ntt-data-aivista:
+    name: NTT DATA AIVista
+  nubank:
+    name: Nubank
+  numeric:
+    name: Numeric
+  odys-aviation:
+    name: Odys Aviation
+  odysseyml:
+    name: Odyssey
+  old-mission-capital:
+    name: Old Mission
+  oligo:
+    name: Oligo Space
+  oneapp:
+    name: ONE Finance
+  onepot:
+    name: onepot
+  onerobot:
+    name: One Robot
+  openai:
+    name: OpenAI
+  openart:
+    name: OpenArt AI
+  openmind:
+    name: OpenMind
+  options-it:
+    name: Options Technology
+  opusclip:
+    name: OpusClip
+  orbital:
+    name: Orbital
+  osmo:
+    name: Osmo
+  output:
+    name: Output Biosciences
+  pangramlabs:
+    name: Pangram Labs
+  parabola-io:
+    name: Parabola
+  parallel:
+    name: Parallel Web Systems
+  parspec:
+    name: Parspec
+  patreon:
+    name: Patreon
+  pebl:
+    name: Pebl
+  pelico:
+    name: Pelico
+  people-culture-talent:
+    name: People Culture Talent
+  periodic-labs:
+    name: Periodic Labs
+  perplexity:
+    name: Perplexity
+  persona.ai:
+    name: Persona AI
+  phoebe-work:
+    name: Phoebe
+  phonely:
+    name: Phonely
+  phonic:
+    name: GlobalFoundries
+  physicalintelligence:
+    name: Physical Intelligence
+  pika:
+    name: Pika
+  plot:
+    name: Plot Technologies
+  plsn:
+    name: Polished Snow
+  plugmotors:
+    name: Plug Technologies
+  pluralis-research:
+    name: Pluralis Research
+  pocket:
+    name: Open Vision Engineering
+  poolside:
+    name: Poolside
+  powertown:
+    name: Powertown
+  pragmatike:
+    name: Pragmatike
+  pramaana-labs:
+    name: Pramaana Labs
+  prefect:
+    name: Prefect
+  preference-model:
+    name: Preference Model
+  prelim:
+    name: Prelim
+  pureapp:
+    name: Pure
+  pylon-labs:
+    name: Pylon
+  quadrillion-labs:
+    name: Quadrillion
+  quantcast:
+    name: Quantcast
+  quantum:
+    name: Booz Allen
+  qumulo:
+    name: Qumulo
+  quora:
+    name: Quora
+  railway:
+    name: Railway
+  ramp:
+    name: Ramp
+  range:
+    name: Texas Rangers
+  realmalliance:
+    name: Realm
+  reflect-orbital:
+    name: Reflect Orbital
+  regent:
+    name: REGENT
+  reliable-robotics:
+    name: Reliable Robotics
+  relling:
+    name: Relling
+  remanence:
+    name: Remanence
+  render:
+    name: Render
+  replit:
+    name: Replit
+  resonance:
+    name: Resonance
+  resurgent-industries:
+    name: Resurgent Industries
+  reviserobotics:
+    name: Revise Robotics
+  rho:
+    name: Rho
+  rhoda-ai:
+    name: Rhoda AI
+  rilla:
+    name: Rilla
+  rivianvw.tech:
+    name: Rivian and Volkswagen Group Technologies
+  rollout:
+    name: Rollout
+  rula:
+    name: Rula
+  runna:
+    name: Runna
+  sampura:
+    name: Sampura Research
+  saronic:
+    name: Saronic (Austin)
+  scientech-research:
+    name: Scientech Research
+  scout-ai:
+    name: Scout AI
+  secureframe:
+    name: Secureframe
+  sela:
+    name: Sela AI
+  semgrep:
+    name: Semgrep
+  serval:
+    name: Serval
+  sfdata:
+    name: San Francisco Data
+  shield:
+    name: Shield AI
+  sierra:
+    name: Sierra
+  sieve:
+    name: Sieve
+  silnahealth.com:
+    name: Silna Health
+  sim:
+    name: Ensign-Bickford Industries
+  skyband%20systems:
+    name: Skyband Systems
+  skydio:
+    name: Skydio
+  snowflake:
+    name: Snowflake
+  sola:
+    name: Solace Health
+  solace:
+    name: Solace Health
+  spacial:
+    name: Spacial AI
+  spaice-tech:
+    name: SPAICE Technology
+  spaitial:
+    name: SpAItial
+  spectral%20labs:
+    name: Spectral Labs
+  spruceid:
+    name: SpruceID
+  standardsubsea:
+    name: Standard Subsea
+  starbridge:
+    name: Starbridge
+  steel:
+    name: SteelEye
+  stradahq:
+    name: Strada
+  stratos:
+    name: STRATOS Technologies
+  strava:
+    name: Strava
+  subtotal:
+    name: Subtotal
+  sunday:
+    name: Sunday Robotics
+  supabase:
+    name: Supabase
+  super.com:
+    name: Super
+  swarmaero:
+    name: Swarm Aero
+  sycamore:
+    name: Sycamore
+  tacit:
+    name: Tacit
+  takt:
+    name: Takt
+  talkiatry:
+    name: Talkiatry
+  talos-trading:
+    name: Talos
+  teamworks:
+    name: Teamworks
+  telus-digital:
+    name: TELUS Digital
+  terranova:
+    name: Terranova
+  teya:
+    name: Teya
+  the-exploration-company:
+    name: The Exploration Company
+  the-robotics-company:
+    name: The Robotics Company
+  thinkingmachines:
+    name: Thinking Machines
+  tonicai:
+    name: Tonic
+  tracelabs:
+    name: Trace Labs
+  trading212:
+    name: Trading212
+  trainline:
+    name: Trainline
+  trajectory:
+    name: Trajectory
+  trener-robotics:
+    name: Trener Robotics
+  triumph-arcade:
+    name: Triumph Labs
+  trm-labs:
+    name: TRM Labs
+  trunk%20tools:
+    name: Trunk Tools
+  tryroam:
+    name: Roam
+  unlimitedindustries:
+    name: Unlimited
+  valstad:
+    name: Valstad
+  vanta:
+    name: Vanta
+  veeda-ai:
+    name: Veeda AI
+  vendelux:
+    name: Vendelux
+  veritus:
+    name: Veritus
+  verne:
+    name: Verne Robotics
+  viggle:
+    name: Viggle AI
+  vital-lyfe:
+    name: Vital Lyfe
+  vmax:
+    name: Vmax AI Corp
+  voleon:
+    name: The Voleon Group
+  voyant-photonics:
+    name: Voyant Photonics
+  walrusfi:
+    name: Walrusfi
+  warp-sciences:
+    name: Warp Sciences
+  watershed:
+    name: Watershed
+  webai:
+    name: WebAI
+  within.ai:
+    name: Within
+  withpace:
+    name: Pace
+  worldengine:
+    name: WorldEngine AI
+  writer:
+    name: Writer
+  xapien:
+    name: Xapien
+  xona-space:
+    name: Xona Space Systems
+  xterra%20ai:
+    name: Xterra AI
+  yotta:
+    name: Yotta Labs
+  zeit-ai:
+    name: Zeit AI (YC S24)
+  zetta2:
+    name: ZettaSquared
+  zip:
+    name: Zip
+  zuru:
+    name: Zuru
+  zus-health:
+    name: Zus Health
+greenhouse:
+  5364856uhdfnvbkldfnbhrpkdfgbdvtyhro:
+    name: Davidson Kempner for LinkedIn
+  absolicsinc:
+    name: Absolics Inc
+  accenturefederalservices:
+    name: Accenture Federal Services
+  acluinternships:
+    name: ACLU - Internships
+  addepar1:
+    name: Addepar
+  advancedspace:
+    name: Advanced Space
+  aechelontechnology:
+    name: Aechelon Technology
+  aevexaerospace:
+    name: AEVEX
+  affirm:
+    name: Affirm
+  agency:
+    name: Meridial
+  aidashinc:
+    name: AiDASH, Inc.
+  airbnb:
+    name: Airbnb
+  aisi:
+    name: AI Security Institute
+  akunacapital:
+    name: Akuna Capital
+  akunacapitaloci:
+    name: Akuna Capital On-Campus Interviews
+  alloy:
+    name: Alloy
+  amca:
+    name: Amca
+  amendconsulting:
+    name: AMEND Consulting
+  amperesand:
+    name: Amperesand
+  andurilindustries:
+    name: Anduril
+  anthropic:
+    name: Anthropic
+  appian:
+    name: 'Appian Corporation '
+  applovin:
+    name: AppLovin
+  apptronik:
+    name: Apptronik (Austin)
+  aquaticcapitalmanagement:
+    name: Aquatic Capital Management
+  arcboatcompany:
+    name: Arc Boat Company
+  arcesiumllc:
+    name: Arcesium LLC
+  argmax:
+    name: Argmax
+  artefact:
+    name: Artefact
+  artefactlinkedin:
+    name: LinkedIn Job Wrapping
+  artefactnoram:
+    name: Artefact North America
+  asana:
+    name: Asana
+  assemblyai:
+    name: AssemblyAI
+  asteraearlycareer2027:
+    name: Astera Labs Early Career - North America 2027
+  asteralabs:
+    name: Astera Labs
+  astranis:
+    name: Astranis
+  astronicscorporation:
+    name: 'Astronics '
+  atomicobject:
+    name: Atomic Object
+  atoms:
+    name: Atoms
+  attainpartners:
+    name: Attain Partners
+  attentive:
+    name: Attentive
+  authenticinsurance:
+    name: Authentic
+  avante:
+    name: Avante
+  avride:
+    name: Avride
+  axiomaticai:
+    name: Axiomatic_AI
+  axon:
+    name: Axon
+  axontalentcommunity:
+    name: Join Our Talent Community
+  axq:
+    name: AXQ Capital
+  baidu:
+    name: Baidu USA
+  bakerhicks:
+    name: BakerHicks
+  bandwidth:
+    name: Bandwidth
+  barkleyokrp:
+    name: BarkleyOKRP
+  bertramcapitalmanagement:
+    name: Bertram Capital Management
+  betatechnologiesinc:
+    name: BETA Technologies
+  betterhelpcom:
+    name: BetterHelp
+  betterment:
+    name: Betterment
+  bgeinc:
+    name: BGE, Inc
+  bgeinccampus:
+    name: BGE Inc.  Campus Recruiting
+  biohub:
+    name: Biohub
+  blenheimchalcot:
+    name: Blenheim Chalcot
+  bluestaq:
+    name: Bluestaq US External
+  boomilp:
+    name: 'Boomi '
+  botauto:
+    name: Bot Auto
+  bracebridgecapital:
+    name: Bracebridge Capital
+  brave:
+    name: Brave
+  braze:
+    name: Braze
+  brex:
+    name: Brex
+  bridgewater89:
+    name: Bridgewater Associates
+  buildkite:
+    name: Buildkite
+  c3ascend:
+    name: 'C3 AI Ascend Internship Program: Summer 2027'
+  cambridgeconsultantslimited:
+    name: Cambridge Consultants
+  canonical:
+    name: Canonical
+  capitalontap:
+    name: Capital on Tap
+  capitaltg:
+    name: Capital Technology Group
+  capstoneinvestmentadvisors:
+    name: Capstone Investment Advisors
+  carbon:
+    name: Carbon
+  carta:
+    name: Carta
+  cartesiansystems:
+    name: Cartesian Systems
+  castelioncorporation:
+    name: Castelion Corporation
+  centerforartificialintelligencesafetyinc:
+    name: Center for AI Safety (CAIS)
+  centerforstrategicandinternationalstudiesinc:
+    name: Center for Strategic and International Studies, Inc.
+  chaosindustries:
+    name: CHAOS Industries
+  charterup:
+    name: CharterUP
+  checkr:
+    name: Checkr
+  chicagotradingcampus:
+    name: CTC Campus - Website
+  chime:
+    name: Chime
+  circleci:
+    name: CircleCI
+  clarityinnovates:
+    name: Clarity Innovations
+  claudecorps:
+    name: Claude Corps
+  clear:
+    name: CLEAR - Corporate
+  clockworksystems:
+    name: Clockwork.io
+  cloudflare:
+    name: Cloudflare
+  cmt:
+    name: CMTelematics
+  co-op_intern:
+    name: AtriCure Co-op/Intern
+  cockroachlabs:
+    name: Cockroach Labs
+  coinbase:
+    name: Coinbase
+  compeerfinancial:
+    name: Compeer Financial
+  constantcontact:
+    name: Constant Contact
+  coreweave:
+    name: CoreWeave
+  courierhealth:
+    name: Courier Health
+  coursera:
+    name: Coursera
+  covar:
+    name: CoVar
+  cribl:
+    name: Cribl
+  criticalmass:
+    name: Critical Mass
+  crystaldynamics:
+    name: Crystal Dynamics
+  cssmerge:
+    name: ATOMS Careers page
+  ctccampusboard:
+    name: CTC Campus - External, Not Advertised
+  databricks:
+    name: Databricks
+  datacor:
+    name: Datacor
+  datadog:
+    name: Datadog
+  dataiku:
+    name: Dataiku
+  davinciderivatives:
+    name: Da Vinci
+  deeplocal:
+    name: Deeplocal
+  deliveroo:
+    name: 'Deliveroo '
+  dept:
+    name: DEPT®
+  didi:
+    name: DiDi Labs
+  discord:
+    name: Discord
+  divergent:
+    name: Divergent
+  dmcengineering_campus:
+    name: 'DMC Engineering - Campus Recruiting '
+  doordashcanada:
+    name: DoorDash Canada
+  doordashusa:
+    name: DoorDash USA
+  drivewealth:
+    name: DriveWealth
+  dropbox:
+    name: Dropbox
+  drweng:
+    name: 'DRW '
+  duolingo:
+    name: Duolingo
+  duolingounirecruitment:
+    name: Duolingo University Recruitment
+  dvtrading:
+    name: DV Trading
+  ecjobb:
+    name: CarGurus Early Careers
+  edmentum:
+    name: Edmentum
+  elastic:
+    name: Elastic
+  emergentlabsinc:
+    name: 'Emergent Labs '
+  emergingtalent:
+    name: 'Maven - Emerging Talent '
+  energysolutionsinternships:
+    name: Energy Solutions Internships
+  enigmaio:
+    name: Enigma
+  enova:
+    name: Enova International
+  epicgames:
+    name: Epic Games
+  eqtcorporation:
+    name: EQT Corporation
+  eulerity:
+    name: Eulerity
+  eunetworks:
+    name: euNetworks
+  evolver:
+    name: Evolver
+  exoduspoint:
+    name: ExodusPoint
+  faire:
+    name: Faire
+  fanaticscollectibles:
+    name: Fanatics Collectibles
+  fanduel:
+    name: FanDuel
+  faradayfuture:
+    name: Faraday Future
+  farmersmutualhailinsurancecompany:
+    name: Farmers Mutual Hail Insurance Company
+  fastly:
+    name: Fastly
+  fccincinnati:
+    name: Fussball Club Cincinnati LLC (“FC Cincinnati”)
+  fervoenergy:
+    name: Fervo Energy
+  fictiv:
+    name: Fictiv
+  figma:
+    name: Figma
+  figureai:
+    name: Figure
+  fiveringsllc:
+    name: Five Rings LLC - Careers
+  fivetran:
+    name: Fivetran
+  flagshippioneeringinc:
+    name: Flagship Pioneering, Inc.
+  flexport:
+    name: Flexport
+  flowtraders:
+    name: Flow Traders
+  formlabs:
+    name: Formlabs
+  fosphamarketing:
+    name: 'Fospha '
+  foundenergy:
+    name: Found Industries
+  freedomconsulting:
+    name: Freedom Technology Solutions Group
+  freeformfuturecorp:
+    name: Freeform
+  fspco-op012325:
+    name: Flagship Pioneering Co-Op Program
+  ftsp27co-ops:
+    name: Flow Traders Spring 2027 Co-op Opportunities
+  furtherearlycareer:
+    name: Further Early Career Opportunities
+  gardacp:
+    name: Garda Capital Partners
+  garnerhealth:
+    name: Garner Health
+  gcmgrosvenor:
+    name: GCM Grosvenor
+  gemini:
+    name: Gemini
+  generalmatter:
+    name: General Matter
+  genevatrading:
+    name: Geneva Trading
+  genscript:
+    name: GenScript
+  getbuilt:
+    name: Built Technologies
+  gingerlabsinc:
+    name: Notability
+  ginkgobioworks:
+    name: Ginkgo Bioworks Inc.
+  gitlab:
+    name: GitLab
+  glencoreuk:
+    name: Glencore UK
+  gofundme:
+    name: GoFundMe
+  goodfire:
+    name: Goodfire
+  grafanalabs:
+    name: Grafana Labs
+  grahamcapitalmanagement:
+    name: Graham Capital Management, L.P.
+  graphcore:
+    name: Graphcore
+  graphcore-early-careers:
+    name: Graphcore Early Careers
+  gravitonresearchcapital:
+    name: Graviton Research Capital LLP
+  groma:
+    name: Groma
+  gsacapital:
+    name: GSA
+  gusto:
+    name: Gusto
+  haizelabs:
+    name: Haize Labs
+  harbingermotors:
+    name: Harbinger Motors Inc.
+  harborglobal:
+    name: Harbor
+  hasbro:
+    name: Hasbro
+  headlandstechnologiesllc:
+    name: Headlands Technologies LLC
+  hearst:
+    name: Hearst
+  heartflowinc:
+    name: Heartflow
+  hivefinancialsystems:
+    name: Hive Financial Systems
+  honeycomb:
+    name: Honeycomb
+  horizonindustrieslimited:
+    name: Horizon Industries
+  horizontradingsolutions:
+    name: Horizon Trading Solutions
+  hp:
+    name: HP
+  hpiq:
+    name: HP IQ
+  hrttalentcommunity:
+    name: HRT Talent Community
+  hrwallingford:
+    name: HR Wallingford
+  humaninterestswe1:
+    name: Human Interest SWE 1
+  hyannisportresearch:
+    name: HPR
+  icapitalnetwork:
+    name: iCapital
+  iconiqhandshake:
+    name: ICONIQ Handshake
+  idme:
+    name: IDMe
+  idmeuniversityrecruiting:
+    name: IDMe University Recruiting
+  imbueunlisted:
+    name: Imbue Unlisted
+  imc:
+    name: IMC Trading
+  impact:
+    name: impact.com
+  indeedflex:
+    name: Indeed Flex
+  innodatainc:
+    name: Innodata Inc.
+  instacart:
+    name: Instacart
+  instalilyai:
+    name: INSTALILY.AI
+  instead:
+    name: Instead
+  integra:
+    name: Integra FEC
+  integrainterns:
+    name: Integra FEC - Internships
+  integratedbiosciencesinc:
+    name: Integrated Biosciences, Inc.
+  intercom:
+    name: Intercom
+  internrecruiting:
+    name: Vestmark Internship Program
+  intersystems:
+    name: InterSystems
+  inversionspace:
+    name: Inversion
+  isam:
+    name: 'iSAM '
+  janestreet:
+    name: Jane Street
+  jfrog:
+    name: JFrog
+  joblinks:
+    name: Job Links
+  jomboymedia:
+    name: Jomboy Media
+  judihealth:
+    name: Judi Health
+  jumio:
+    name: Jumio
+  jumptrading:
+    name: Jump Trading
+  k2spacecorporation:
+    name: 'K2 Space '
+  kairospower:
+    name: Kairos Power
+  kasa:
+    name: Kasa
+  kikoff:
+    name: Kikoff
+  koddi:
+    name: Koddi
+  kodiak:
+    name: Kodiak Robotics
+  langanengineeringandenvironmentalservicesllc:
+    name: Langan Engineering & Environmental Services
+  later:
+    name: Later
+  lattice:
+    name: Lattice
+  legendcareers:
+    name: Legend Biotech US
+  lgelectronics:
+    name: LG Electronics
+  lightmatter:
+    name: Lightmatter
+  lilasciences:
+    name: Lila Sciences
+  lodestarspace:
+    name: Lodestar
+  lovelytics:
+    name: Lovelytics
+  lucidmotors:
+    name: Lucid Motors
+  lucidsoftware:
+    name: Lucid Software
+  lumbermens:
+    name: Lumbermen's
+  lyft:
+    name: Lyft
+  m3:
+    name: M3
+  machindustries:
+    name: Mach Industries
+  mangroup:
+    name: Man Group
+  mavensecuritiesholdingltd:
+    name: Maven
+  mcmaster-carr-systems:
+    name: McMaster-Carr Systems
+  mercury:
+    name: Mercury
+  meshopticaltechnologies:
+    name: Mesh Optical Technologies
+  method:
+    name: Method, a GlobalLogic company
+  mill:
+    name: Mill
+  minitab:
+    name: 'Minitab '
+  missiononemedia:
+    name: MissionOne Media
+  momentenergy:
+    name: Moment Energy
+  mongodb:
+    name: MongoDB
+  morph:
+    name: Morph
+  morsecorpcoop:
+    name: 'MORSE Corp Co-op Opportunities '
+  moxxidigital:
+    name: Moxxi Digital
+  muonspace:
+    name: Muon Space
+  mw-tech-grad:
+    name: Marshall Wace - Graduate & Associate roles
+  mwinternshipprogram:
+    name: 'Marshall Wace Internship Programmes '
+  nasdaq:
+    name: Nasdaq
+  nationallifeinsurancecompany:
+    name: National Life Insurance Company
+  neptunenorth:
+    name: Neptune North
+  nerostechnologies:
+    name: Neros Technologies
+  networkbio:
+    name: Network Bio
+  neuralink:
+    name: Neuralink
+  newrelic:
+    name: New Relic
+  newsbreak:
+    name: NewsBreak
+  nex:
+    name: Nex
+  nimblerobotics:
+    name: Nimble Robotics
+  nisc:
+    name: National Information Solutions Cooperative (NISC)
+  nuancelabs:
+    name: Nuance Labs
+  nuro:
+    name: Nuro
+  nyisocoops:
+    name: Co-Ops at New York ISO
+  nyisointernships:
+    name: NYISO Internship Program
+  octaura:
+    name: Octaura
+  okta:
+    name: Okta
+  oneethos:
+    name: OneEthos
+  openeye:
+    name: OpenEye
+  opensesame:
+    name: OpenSesame
+  opentable:
+    name: OpenTable
+  optimove:
+    name: Optimove
+  orbisoperations:
+    name: 'Orbis '
+  orennia:
+    name: Orennia
+  pacificfusion:
+    name: Pacific Fusion
+  pagerduty:
+    name: PagerDuty
+  parallel:
+    name: Parallel Systems
+  paretocaptiveservicesllc:
+    name: ParetoHealth
+  pathrobotics:
+    name: Path Robotics
+  patientpointinviteonly:
+    name: PatientPoint - Invite Only
+  pdtpartners:
+    name: PDT Partners
+  peloton:
+    name: Peloton
+  pendartechnologies:
+    name: Pendar Technologies
+  perpay:
+    name: Perpay - Career's Page
+  phaidra:
+    name: Phaidra
+  pinterest:
+    name: Pinterest
+  planetscale:
+    name: PlanetScale
+  pmg:
+    name: PMG
+  point72:
+    name: Point72
+  postman:
+    name: Postman
+  profluent:
+    name: Profluent
+  prolificacademicltd:
+    name: Prolific Academic Ltd
+  protagonist:
+    name: Protagonist
+  proton:
+    name: Proton
+  purestorage:
+    name: Pure Storage
+  quantiq:
+    name: Quantiq
+  quberesearchandtechnologies:
+    name: Qube Research & Technologies
+  queracomputinginc:
+    name: QuEra Computing, Inc.
+  rackner:
+    name: Rackner
+  radixuniversity:
+    name: Radix Trading University Job Board
+  raft:
+    name: Raft Company Website
+  recidiviz:
+    name: Recidiviz
+  reddit:
+    name: Reddit
+  relativity:
+    name: Relativity
+  relaypro:
+    name: Relay
+  rendezvousrobotics:
+    name: Rendezvous Robotics
+  rfsmart:
+    name: RF-SMART
+  ritual:
+    name: Ritual
+  robinhood:
+    name: Robinhood
+  roblox:
+    name: Roblox
+  roboforce:
+    name: RoboForce
+  rocketlab:
+    name: Rocket Lab
+  rotheramarketsllc:
+    name: Rothera
+  rubrik:
+    name: Rubrik
+  ruggedrobotics:
+    name: Rugged Robotics
+  samsara:
+    name: Samsara
+  samsungresearchamericainternship:
+    name: Samsung Research America Internship
+  samsungsemiconductor:
+    name: Samsung Semiconductor
+  scaleai:
+    name: Scale AI
+  schonfeld:
+    name: 'Schonfeld '
+  scm:
+    name: Stevens Capital Management LP
+  scmaea:
+    name: SCM
+  scoutmotors:
+    name: Scout Motors
+  scoutspace:
+    name: Scout Space
+  selffinancial:
+    name: Self Financial
+  sesco:
+    name: SESCO
+  sevenresearch:
+    name: Seven Research
+  sezzle:
+    name: Sezzle
+  sharkninjaoperatingllc:
+    name: SharkNinja
+  sharpelectronics:
+    name: Sharp Electronics
+  sigmacomputing:
+    name: Sigma Computing
+  singlestore:
+    name: SingleStore
+  sirenopt:
+    name: SirenOpt
+  sirionlabspteltd:
+    name: SirionLabs Pte Ltd
+  sitimecorporation:
+    name: SiTime Corporation
+  skhynixmemorysolutionsamericainc:
+    name: SK hynix memory solutions America Inc.
+  sofi:
+    name: SoFi
+  sonypicturesimageworks:
+    name: Sony Pictures Imageworks
+  spaceium:
+    name: Spaceium
+  spacekinetic:
+    name: Space Kinetic
+  spacex:
+    name: SpaceX
+  sparksoftcorporation:
+    name: Sparksoft Corporation
+  squarespace:
+    name: Squarespace
+  stackav:
+    name: Stack AV
+  star-catcher:
+    name: Star Catcher
+  starmountaincapital:
+    name: Star Mountain Capital
+  stepstone:
+    name: StepStone Group
+  stokespacetechnologies:
+    name: 'Stoke Space '
+  stratolaunch:
+    name: Stratolaunch
+  stripe:
+    name: Stripe
+  stubhubinc:
+    name: StubHub
+  studentinternships:
+    name: ISO New England, Inc Student Internships
+  studentprogram:
+    name: Student Program Job Board
+  studiokraftonboard:
+    name: KRAFTON Montréal Studio
+  summer2027:
+    name: 'BETA Technologies Summer 2027 Internships '
+  sumologic:
+    name: Sumo Logic
+  superapp:
+    name: SuperApp
+  synack:
+    name: Synack
+  syskahennessy:
+    name: Syska Hennessy Group
+  systemstechnologyresearch:
+    name: STR
+  tailscale:
+    name: Tailscale
+  tanium:
+    name: Tanium
+  tenstorrent:
+    name: Tenstorrent
+  tenstorrentuniversity:
+    name: Tenstorrent University Jobs
+  testnisc:
+    name: NISC
+  textnowinc:
+    name: TextNow, Inc.
+  thealleninstitute:
+    name: The Allen Institute for Artificial Intelligence
+  thebrattlegroup:
+    name: The Brattle Group
+  thenuclearcompany:
+    name: The Nuclear Company
+  thgingenuity:
+    name: THG Ingenuity
+  think-cell:
+    name: think-cell
+  thinkcellsoftware:
+    name: think-cell Software
+  toast:
+    name: Toast
+  tobogganlabs:
+    name: TobogganLabs
+  togetherai:
+    name: Together AI
+  torcrobotics:
+    name: Torc Robotics
+  toshibaglobalcommercesolutions:
+    name: Toshiba Global Commerce Solutions - External
+  trace3:
+    name: Trace3
+  transmarketgroup:
+    name: TransMarket Group
+  trelliswaretechnologies-newgrads:
+    name: TrellisWare Technologies for New Grads
+  tribalscale:
+    name: TribalScale
+  trueanomalyinc:
+    name: True Anomaly
+  truveta:
+    name: Truveta
+  twilio:
+    name: Twilio
+  twitch:
+    name: Twitch
+  twosixtechnologies:
+    name: Two Six Technologies
+  udemy:
+    name: Udemy
+  ultimagenomics:
+    name: Ultima Genomics
+  undercontrolroboticsinc:
+    name: Noble Machines, Inc
+  upstart:
+    name: Upstart
+  usafacts:
+    name: USAFacts
+  vailexa:
+    name: 'Vailexa '
+  vardaspace:
+    name: Varda Space Industries
+  vast:
+    name: Vast
+  veeamsoftware:
+    name: Veeam Software
+  vercel:
+    name: Vercel
+  veritiongroupllcinternships:
+    name: Verition Group LLC Internships
+  verkada:
+    name: Verkada
+  vertexservicepartners:
+    name: Vertex Service Partners
+  vestwell:
+    name: Vestwell
+  viamrobotics:
+    name: Viam
+  virtu:
+    name: Virtu Financial
+  vmax:
+    name: Vmax
+  voloridgeinvestmentmanagement:
+    name: Voloridge Investment Management
+  voyagertechnologiesinc:
+    name: Voyager Technologies, Inc.
+  walleyecapital-external-students:
+    name: Walleye Capital Internships
+  waterloocoop:
+    name: 'PlayStation Waterloo Co-Op '
+  waymo:
+    name: Waymo
+  wayve:
+    name: Wayve
+  whitewatermidstream:
+    name: WhiteWater Midstream
+  winton:
+    name: Winton
+  wonderschool:
+    name: Wonderschool
+  woolpert:
+    name: Woolpert
+  workshop:
+    name: Workshop
+  workstream:
+    name: Workstream
+  wpp:
+    name: WPP
+  wurljobs:
+    name: Wurl
+  xai:
+    name: SpaceXSI
+  xairatherapeutics:
+    name: Xaira Therapeutics
+  xantium:
+    name: 'Xantium '
+  xometry:
+    name: Xometry
+  xpengmotors:
+    name: XPENG
+  ziprecruiter:
+    name: ZipRecruiter
+  zone5technologies:
+    name: Zone 5 Technologies
+  zscaler:
+    name: Zscaler
+lever:
+  acceldata:
+    name: Acceldata
+  acronaviation:
+    name: Acron Aviation
+  aeva:
+    name: Aeva
+  agile-defense:
+    name: Agile Defense
+  algorex:
+    name: N1 Health
+  analyticpartners:
+    name: Analytic Partners
+  arrivelogistics:
+    name: Arrive Logistics
+  artera-2:
+    name: Artera
+  belvederetrading:
+    name: Belvedere Trading
+  biointellisense:
+    name: Biointellisense
+  bis:
+    name: Orbis Operations
+  bluesight:
+    name: Bluesight
+  bosonai:
+    name: Boson Ai
+  brillio-2:
+    name: Brillio
+  camstex:
+    name: CAMS
+  cfsenergy:
+    name: Commonwealth Fusion Systems
+  crestoperations:
+    name: Crest Industries
+  datalabusa:
+    name: Datalab USA
+  diversified-automation:
+    name: Diversified Automation
+  duetti:
+    name: Duetti
+  dynamiccatholic:
+    name: Dynamic Catholic
+  economicmodeling:
+    name: Lightcast
+  ekimetrics:
+    name: Ekimetrics
+  epwealth:
+    name: EP Wealth Advisors
+  eqbank:
+    name: Equitable Bank
+  erg:
+    name: Voltus
+  esrtreit:
+    name: Empire State Realty Trust
+  evr:
+    name: Chevron Corporation
+  exowatt:
+    name: Exowatt
+  fantom-corporation:
+    name: Fantom
+  field-ai:
+    name: Field AI
+  filevine:
+    name: Filevine
+  fireworkhq:
+    name: Firework
+  futo-org:
+    name: FUTO
+  genbio:
+    name: GenBio AI
+  germanamerican:
+    name: Germanamerican
+  glsllc:
+    name: Global Lending Services
+  go-cloudforce:
+    name: Cloudforce
+  gopuff:
+    name: Gopuff
+  hatchit:
+    name: Hatch IT
+  hermeus:
+    name: Hermeus
+  hive:
+    name: Hive
+  humble-robotics:
+    name: Humble Robotics
+  ifm-us:
+    name: Institute of Foundation Models
+  intropic:
+    name: Intropic
+  ion:
+    name: Unio Digital
+  jupiterintel:
+    name: Jupiter Intelligence
+  kabam:
+    name: Kabam
+  kepler:
+    name: Kepler Communications
+  kitware:
+    name: Kitware
+  lumaril-corporation:
+    name: Lumaril
+  lumotive:
+    name: Lumotive
+  magnetforensics:
+    name: Magnet Forensics
+  make-rain:
+    name: Rainmaker
+  matchgroup:
+    name: Tinder
+  mendix:
+    name: Mendix
+  momsmeals:
+    name: Mom's Meals
+  multiplylabs:
+    name: Multiply Labs
+  mytos:
+    name: Mytos
+  neighbor:
+    name: Neighbor
+  nio-usa:
+    name: Nio
+  nuvacore:
+    name: NUVACORE
+  octoenergy:
+    name: Octopus Energy
+  palantir:
+    name: Palantir
+  parallelwireless:
+    name: Parallel Wireless
+  pattern:
+    name: Pattern
+  perrknight:
+    name: Perr&Knight
+  pibenchmark:
+    name: PredictX
+  pivotal:
+    name: Pivotal Aero
+  plus-2:
+    name: PlusAI
+  project-healthy-minds:
+    name: Project Healthy Minds
+  quantco-:
+    name: 'Quantco '
+  questanalytics:
+    name: Quest Analytics
+  rainfocus:
+    name: RainFocus
+  reachpower:
+    name: Reach Labs
+  regal.ai:
+    name: Regal
+  revenueanalytics:
+    name: Revenue Analytics
+  rosaiclabs:
+    name: RosaicLabs
+  runlaminar:
+    name: Laminar
+  rws:
+    name: RWS
+  salesdemo-jr:
+    name: Parkdepot
+  saviynt:
+    name: Saviynt
+  schmidt-entities:
+    name: Schmidt Sciences
+  sep:
+    name: SEP
+  servicerocket:
+    name: ServiceRocket
+  shieldai:
+    name: Shield AI
+  shopback-2:
+    name: ShopBack
+  shyftlabs:
+    name: ShyftLabs
+  solopulseco:
+    name: SoloPulse
+  spotify:
+    name: Spotify
+  sprymethods:
+    name: Spry Methods
+  standtogether:
+    name: Stand Together
+  stradaeducation:
+    name: Strada Education Foundation
+  subsense:
+    name: Subsense
+  synergyecp:
+    name: Synergy ECP
+  syntax:
+    name: Syntax
+  syntronic:
+    name: Syntronic
+  tevora:
+    name: Tevora
+  thea.energy:
+    name: Thea Energy
+  thinkahead:
+    name: AHEAD
+  tri:
+    name: Snowflake
+  upscale-ai:
+    name: Upscale AI
+  veeva:
+    name: Veeva Systems
+  verisinsights:
+    name: Veris Insights
+  vitana-pediatric:
+    name: Vitana Pediatric & Orthodontic Partners
+  waabi:
+    name: Waabi
+  weloglobal:
+    name: Welo Global
+  wepclinical:
+    name: WEP Clinical
+  wintermute-trading:
+    name: Wintermute
+  wisdomtree:
+    name: WisdomTree
+  worldscape-technology:
+    name: Worldscape Technology
+  xcimer:
+    name: Xcimer Energy
+  z1tech:
+    name: Z1 Tech
+  zoox:
+    name: Zoox
 workday:
-  hpe: {wd: wd5, site: Jobsathpe, name: Hewlett Packard Enterprise (Houston)}
-  chevron: {wd: wd5, site: jobs, name: Chevron (Houston)}
-  bakerhughes: {wd: wd5, site: BakerHughes, name: Baker Hughes (Houston)}
-  kbr: {wd: wd5, site: KBR_Careers, name: KBR (Houston)}
-  nvidia: {wd: wd5, site: NVIDIAExternalCareerSite, name: NVIDIA}
-  salesforce: {wd: wd12, site: External_Career_Site, name: Salesforce}
-  adobe: {wd: wd5, site: external_experienced, name: Adobe}
-  workday: {wd: wd5, site: Workday, name: Workday}
-  crowdstrike: {wd: wd5, site: crowdstrikecareers, name: CrowdStrike (Austin)}
-  paypal: {wd: wd1, site: jobs, name: PayPal}
-  ebay: {wd: wd5, site: apply, name: eBay}
-  broadcom: {wd: wd1, site: External_Career, name: Broadcom}
-  capitalone: {wd: wd12, site: Capital_One, name: Capital One}
-  target: {wd: wd5, site: targetcareers, name: Target}
-  homedepot: {wd: wd5, site: CareerDepot, name: Home Depot}
-  boeing: {wd: wd1, site: EXTERNAL_CAREERS, name: Boeing}
+  3m:
+    light: true
+    name: 3M
+    site: Search
+    wd: wd1
+  aaaie:
+    light: true
+    name: CSAA Insurance Group
+    site: CSAACareers2
+    wd: wd1
+  aaregional:
+    light: true
+    name: Piedmont Airlines
+    site: search
+    wd: wd503
+  abbott:
+    light: true
+    name: Abbott
+    site: abbottcareers
+    wd: wd5
+  abglobal:
+    light: true
+    name: AllianceBernstein
+    site: alliancebernsteincareers
+    wd: wd1
+  accuray:
+    light: true
+    name: Accuray
+    site: external
+    wd: wd5
+  acxiomllc:
+    light: true
+    name: Acxiom
+    site: AcxiomUSA
+    wd: wd5
+  adobe:
+    name: Adobe
+    site: external_experienced
+    wd: wd5
+  advanceauto:
+    light: true
+    name: Advance Auto Parts
+    site: advanceexternalcareers
+    wd: wd5
+  advisorgroup:
+    light: true
+    name: Osaic
+    site: advisor_career_site
+    wd: wd1
+  aep:
+    light: true
+    name: American Electric Power
+    site: AEPCareerSite
+    wd: wd1
+  aero:
+    light: true
+    name: Aerotech
+    site: external
+    wd: wd5
+  aes:
+    light: true
+    name: BAE Systems
+    site: AES_US
+    wd: wd1
+  aimco:
+    light: true
+    name: Alberta Investment Management Corporation
+    site: AIMCoCareers
+    wd: wd10
+  albemarle:
+    light: true
+    name: Ketjen
+    site: ketjenexternal
+    wd: wd5
+  alcon:
+    light: true
+    name: Alcon
+    site: careers_alcon
+    wd: wd5
+  allegion:
+    light: true
+    name: Allegion
+    site: EarlyTalent_Careers
+    wd: wd5
+  allegromicro:
+    light: true
+    name: Allegro MicroSystems
+    site: allegrocareers
+    wd: wd5
+  alliedsolutions:
+    light: true
+    name: Allied Solutions
+    site: Allied_External
+    wd: wd501
+  allisontransmission:
+    light: true
+    name: Allison Transmission
+    site: ATI-External
+    wd: wd1
+  allstate:
+    light: true
+    name: Allstate
+    site: sourcing_event
+    wd: wd5
+  altera:
+    light: true
+    name: Altera Corporation
+    site: altera
+    wd: wd1
+  amat:
+    light: true
+    name: Framatome
+    site: External
+    wd: wd1
+  ambarella:
+    light: true
+    name: Ambarella
+    site: ambarella
+    wd: wd108
+  amcor:
+    light: true
+    name: Amcor
+    site: amcor_external_career_site
+    wd: wd5
+  ameren:
+    light: true
+    name: Ameren
+    site: External
+    wd: wd1
+  americancentury:
+    light: true
+    name: American Century Investments
+    site: AmericanCenturyInvestments
+    wd: wd5
+  amfam:
+    light: true
+    name: American Family Insurance Group
+    site: Careers
+    wd: wd1
+  amgen:
+    light: true
+    name: Amgen
+    site: careers
+    wd: wd1
+  analogdevices:
+    light: true
+    name: Analog Devices
+    site: External
+    wd: wd1
+  ancestry:
+    light: true
+    name: Ancestry
+    site: Careers
+    wd: wd501
+  aoins:
+    light: true
+    name: Auto-Owners Insurance
+    site: AutoOwners
+    wd: wd5
+  apacheip:
+    light: true
+    name: Apache Industrial
+    site: apache_careers
+    wd: wd1
+  applebank:
+    light: true
+    name: Apple Bank
+    site: applebankcareers
+    wd: wd5
+  aptiv:
+    light: true
+    name: Aptiv
+    site: aptiv_careers
+    wd: wd5
+  argonne:
+    light: true
+    name: Argonne National Laboratory
+    site: Argonne_Careers
+    wd: wd1
+  arlo:
+    light: true
+    name: Arlo Technologies
+    site: External_Careers
+    wd: wd12
+  ascensushr:
+    light: true
+    name: Ascensus
+    site: ascensuscareers
+    wd: wd1
+  asmglobal:
+    light: true
+    name: ASM Global
+    site: careers
+    wd: wd1
+  azmag:
+    light: true
+    name: Maricopa Association of Governments
+    site: magcareers
+    wd: wd108
+  bakerhughes:
+    name: Baker Hughes (Houston)
+    site: BakerHughes
+    wd: wd5
+  boeing:
+    name: Boeing
+    site: EXTERNAL_CAREERS
+    wd: wd1
+  boseallaboutme:
+    light: true
+    name: Bose
+    site: Bose_Careers
+    wd: wd503
+  boydcorp:
+    light: true
+    name: Boyd
+    site: Boyd_Careers
+    wd: wd12
+  broadcom:
+    name: Broadcom
+    site: External_Career
+    wd: wd1
+  capitalone:
+    name: Capital One
+    site: Capital_One
+    wd: wd12
+  capitalpower:
+    light: true
+    name: Capital Power
+    site: External
+    wd: wd10
+  cdpq:
+    light: true
+    name: CDPQ
+    site: CDPQ
+    wd: wd10
+  centier:
+    light: true
+    name: Centier Bank
+    site: centierbankcareers
+    wd: wd501
+  chathamfinancial:
+    light: true
+    name: Chatham Financial
+    site: ChathamFinancial
+    wd: wd501
+  chevron:
+    name: Chevron (Houston)
+    site: jobs
+    wd: wd5
+  cir:
+    light: true
+    name: Cirrus Logic
+    site: CIR_External_Career_Site
+    wd: wd108
+  cisive:
+    light: true
+    name: Cisive
+    site: Cisive
+    wd: wd108
+  cmu:
+    light: true
+    name: Nokia
+    site: cmu
+    wd: wd115
+  conehealth:
+    light: true
+    name: Cone Health
+    site: cone_health-careers
+    wd: wd12
+  copart:
+    light: true
+    name: Copart
+    site: copart
+    wd: wd12
+  crowdstrike:
+    name: CrowdStrike (Austin)
+    site: crowdstrikecareers
+    wd: wd5
+  crowe:
+    light: true
+    name: Crowe
+    site: external_careers
+    wd: wd12
+  directsupply:
+    light: true
+    name: Direct Supply
+    site: direct-supply-careers
+    wd: wd501
+  ebay:
+    name: eBay
+    site: apply
+    wd: wd5
+  expedia:
+    light: true
+    name: Expedia Group
+    site: private
+    wd: wd108
+  fireflyspace:
+    light: true
+    name: Firefly Aerospace
+    site: firefly
+    wd: wd115
+  firstpremier:
+    light: true
+    name: First PREMIER Bank
+    site: PREMIER_Careers
+    wd: wd503
+  fnbcorp:
+    light: true
+    name: First National Bank
+    site: FNBCORP
+    wd: wd501
+  foresters:
+    light: true
+    name: Foresters Financial
+    site: ForestersFinancialCareers
+    wd: wd3
+  giro:
+    light: true
+    name: GIRO
+    site: GIRO
+    wd: wd10
+  gorbel:
+    light: true
+    name: Gorbel
+    site: gorbelcareers
+    wd: wd501
+  graco:
+    light: true
+    name: Graco
+    site: Graco_Careers
+    wd: wd501
+  homedepot:
+    name: Home Depot
+    site: CareerDepot
+    wd: wd5
+  hpe:
+    name: Hewlett Packard Enterprise (Houston)
+    site: Jobsathpe
+    wd: wd5
+  jdpa:
+    light: true
+    name: J.D. Power
+    site: JDPower
+    wd: wd501
+  kbr:
+    name: KBR (Houston)
+    site: KBR_Careers
+    wd: wd5
+  livenation:
+    light: true
+    name: Live Nation Entertainment
+    site: LNExternalSite
+    wd: wd503
+  marmon:
+    light: true
+    name: Marmon Holdings
+    site: Marmon_Careers
+    wd: wd501
+  multimatic:
+    light: true
+    name: Multimatic
+    site: MMEC
+    wd: wd10
+  nvidia:
+    name: NVIDIA
+    site: NVIDIAExternalCareerSite
+    wd: wd5
+  paypal:
+    name: PayPal
+    site: jobs
+    wd: wd1
+  relx:
+    light: true
+    name: LexisNexis Risk Solutions
+    site: RiskSolutions
+    wd: wd3
+  risepoint:
+    light: true
+    name: Risepoint
+    site: Risepoint
+    wd: wd503
+  salesforce:
+    name: Salesforce
+    site: External_Career_Site
+    wd: wd12
+  sandvik:
+    light: true
+    name: Sandvik
+    site: sandvik-jobs
+    wd: wd3
+  symbotic:
+    light: true
+    name: Symbotic
+    site: Symbotic
+    wd: wd504
+  target:
+    name: Target
+    site: targetcareers
+    wd: wd5
+  toyota:
+    light: true
+    name: Toyota
+    site: tmna
+    wd: wd503
+  tplink:
+    light: true
+    name: TP-Link Systems
+    site: External
+    wd: wd503
+  tricorbraun:
+    light: true
+    name: TricorBraun
+    site: careers
+    wd: wd115
+  trinzic:
+    light: true
+    name: KBR Wyle Services
+    site: trinzic_careers
+    wd: wd115
+  valeo:
+    light: true
+    name: Valeo
+    site: valeo_jobs
+    wd: wd3
+  varsitybrands:
+    light: true
+    name: Varsity Brands
+    site: externalcareersite
+    wd: wd503
+  walmart:
+    light: true
+    name: Walmart
+    site: WalmartExternal
+    wd: wd504
+  workday:
+    name: Workday
+    site: Workday
+    wd: wd5
