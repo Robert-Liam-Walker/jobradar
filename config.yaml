@@ -448,7 +448,7 @@ judge:
   cli_effort: low              # low is plenty for reading postings
   api_model: claude-opus-5
   batch_size: 6                # postings per Claude call
-  parallel: 3                  # concurrent Claude calls
+  parallel: 4                  # concurrent judge calls
   max_per_run: 120             # cap on postings judged per run
   max_description_chars: 7000
 

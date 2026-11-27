@@ -43,6 +43,16 @@ def resolve_url(url: str) -> str:
         return url
 
 
+HIGH_END = {
+    "google", "alphabet", "amazon", "aws", "meta", "facebook", "apple", "microsoft", "netflix", "nvidia", "openai", "anthropic",
+    "spacex", "tesla", "stripe", "databricks", "airbnb", "uber", "linkedin", "palantir", "anduril", "waymo", "deepmind",
+    "jane street", "janestreet", "citadel", "two sigma", "twosigma", "hudson river trading", "hudsonrivertrading", "hrt",
+    "jump trading", "jumptrading", "drw", "imc", "imc trading", "optiver", "susquehanna", "sig", "de shaw", "deshaw",
+    "scale ai", "scaleai", "figma", "notion", "ramp", "plaid", "robinhood", "coinbase", "snowflake", "roblox", "discord",
+    "perplexity", "xai", "cursor", "anysphere", "mistral", "cohere", "character.ai", "characterai", "bytedance", "tiktok",
+    "salesforce", "adobe", "datadog", "cloudflare", "doordash", "instacart", "pinterest", "reddit", "dropbox", "airtable",
+    "vercel", "rippling", "brex", "chime", "affirm", "lyft", "zoox", "nuro", "cruise", "aurora", "skydio", "shield ai",
+}
 USED_CODES: set = set()
 MAX_PER_COMPANY = 2
 
@@ -101,6 +111,50 @@ def _record(con, job: dict, outcome: str, reason: str, detail: dict) -> None:
         con.commit()
 
 
+def _norm_company(name: str) -> str:
+    return re.sub(r"\s*\(.*?\)\s*", " ", (name or "").lower()).strip()
+
+
+TIER_SCHEMA = {"type": "object", "properties": {"tier": {"type": "string", "enum": ["high", "mid", "low"]}}, "required": ["tier"]}
+TIER_PROMPT = ("Classify the employer {name!r} for a job seeker. high = Big Tech, top AI labs, elite quant/trading firms, "
+               "or famous highly selective startups (Google, Meta, OpenAI, Jane Street, Stripe). mid = established companies "
+               "of any industry with a real hiring pipeline: mid-size and large tech firms, enterprises, banks, insurers, "
+               "consulting firms, energy, healthcare, government contractors, well-funded growth-stage startups. "
+               "low = small or early-stage startups, unknown companies, staffing agencies. Answer with the tier only.")
+
+
+def _llm_tier(name: str, url: str) -> str:
+    try:
+        r = requests.post(url.rstrip("/") + "/api/generate", timeout=60, json={
+            "model": "qwen2.5:7b", "prompt": TIER_PROMPT.format(name=name), "stream": False,
+            "format": TIER_SCHEMA, "options": {"temperature": 0}})
+        return json.loads(r.json()["response"])["tier"]
+    except Exception:
+        return ""
+
+
+def company_tiers(con, names=None) -> dict:
+    path = config.data_dir() / "company_tiers.json"
+    cache = json.loads(path.read_text()) if path.exists() else {}
+    url = config.load_config()["judge"].get("local_url", "http://localhost:11434")
+    changed = False
+    for raw in names or []:
+        c = _norm_company(raw)
+        if c in cache:
+            continue
+        if c in HIGH_END or c.split(" ")[0] in HIGH_END:
+            cache[c] = "high"
+        else:
+            cache[c] = _llm_tier(raw, url) or "mid"
+        changed = True
+    if changed:
+        path.write_text(json.dumps(cache, indent=1, sort_keys=True))
+    return {c: ("high" if (c in HIGH_END or c.split(" ")[0] in HIGH_END) else t) for c, t in cache.items()}
+
+
+TIER_ORDER = {"mid": 0, "high": 1, "low": 2}
+
+
 def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
     con.executescript(TABLE)
     if ids:
@@ -108,31 +162,33 @@ def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
         return [dict(r) for r in rows]
     done = "" if retry else "AND id NOT IN (SELECT job_id FROM applications WHERE outcome IN ('submitted','held','skipped'))"
     q = f"SELECT * FROM jobs WHERE verdict='apply' AND status='new' {done} ORDER BY fit_score DESC, first_seen DESC"
-    rows = []
-    for r in con.execute(q).fetchall():
-        r = dict(r)
-        r["url"] = resolve_url(r["url"])
-        if forms.platform_of(r["url"], r.get("source")):
-            rows.append(r)
-        elif not retry:
-            _record(con, r, "skipped", f"unsupported site: {urlparse(r['url']).netloc}", {})
-        if limit and len(rows) >= limit * 2:
-            break
     sent = {(r[0] or "", r[1] or "") for r in con.execute(
         "SELECT lower(company), lower(title) FROM jobs WHERE id IN (SELECT job_id FROM applications WHERE outcome='submitted')")}
     per_company = {}
     for (c,) in con.execute("SELECT lower(company) FROM jobs WHERE id IN (SELECT job_id FROM applications WHERE outcome='submitted')"):
         per_company[c or ""] = per_company.get(c or "", 0) + 1
+    rows = [dict(x) for x in con.execute(q).fetchall()]
+    tiers = company_tiers(con, {r["company"] for r in rows})
+    for r in rows:
+        r["tier"] = tiers.get(_norm_company(r["company"]), "mid")
+    rows.sort(key=lambda r: (TIER_ORDER[r["tier"]], -(r["fit_score"] or 0)))
     out, seen, this_run = [], set(sent), set()
     for r in rows:
         company = (r["company"] or "").lower()
         key = (company, (r["title"] or "").lower())
         if key in seen or per_company.get(company, 0) >= MAX_PER_COMPANY or company in this_run:
             continue
+        r["url"] = resolve_url(r["url"])
+        if not forms.platform_of(r["url"], r.get("source")):
+            if not retry:
+                _record(con, r, "skipped", f"unsupported site: {urlparse(r['url']).netloc}", {})
+            continue
         seen.add(key)
         this_run.add(company)
         out.append(r)
-    return out[:limit] if limit else out
+        if limit and len(out) >= limit:
+            break
+    return out
 
 
 def _open_form(page, url: str) -> None:

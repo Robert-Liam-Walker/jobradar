@@ -125,6 +125,8 @@ ashby:
     name: Chalk
   chartahealth:
     name: Charta Health
+  chartis:
+    name: Chartis
   cheiron:
     name: Cheiron
   circle:
@@ -159,6 +161,8 @@ ashby:
     name: ConductorAI
   consensys:
     name: Consensys
+  constellation:
+    name: Constellation
   constellationspace:
     name: Constellation Space
   constructor:
@@ -279,6 +283,8 @@ ashby:
     name: Foundation Health
   frontcareers:
     name: Front
+  frontier:
+    name: Frontier
   fs-studio:
     name: FS Studio
   fsh:
@@ -595,6 +601,8 @@ ashby:
     name: Paradigm
   parallel:
     name: Parallel Web Systems
+  pariveda:
+    name: Pariveda
   parspec:
     name: Parspec
   patreon:
@@ -827,6 +835,8 @@ ashby:
     name: TELUS Digital
   temporal:
     name: Temporal
+  tenet:
+    name: Tenet
   terranova:
     name: Terranova
   teya:
@@ -982,6 +992,8 @@ greenhouse:
     name: Akuna Capital On-Campus Interviews
   algolia:
     name: Algolia
+  alixpartners:
+    name: Alixpartners
   alloy:
     name: Alloy
   alphasense:
@@ -1254,6 +1266,8 @@ greenhouse:
     name: DiDi Labs
   discord:
     name: Discord
+  disney:
+    name: Disney
   divergent:
     name: Divergent
   dmcengineering_campus:
@@ -1300,6 +1314,8 @@ greenhouse:
     name: Enigma
   enova:
     name: Enova International
+  ensono:
+    name: Ensono
   epicgames:
     name: Epic Games
   epirus:
@@ -1370,6 +1386,8 @@ greenhouse:
     name: 'Fospha '
   foundenergy:
     name: Found Industries
+  fox:
+    name: Fox
   freedomconsulting:
     name: Freedom Technology Solutions Group
   freeformfuturecorp:
@@ -1498,6 +1516,8 @@ greenhouse:
     name: Indeed Flex
   innodatainc:
     name: Innodata Inc.
+  insight:
+    name: Insight
   instacart:
     name: Instacart
   instalilyai:
@@ -1574,6 +1594,8 @@ greenhouse:
     name: Lightmatter
   lilasciences:
     name: Lila Sciences
+  lincoln:
+    name: Lincoln
   linkedinjobs:
     name: Linkedin
   lithic:
@@ -1936,6 +1958,8 @@ greenhouse:
     name: Tanium
   taskrabbit:
     name: Taskrabbit
+  tcs:
+    name: Tcs
   tebra:
     name: Tebra
   tenstorrent:
@@ -2010,6 +2034,8 @@ greenhouse:
     name: Ultima Genomics
   undercontrolroboticsinc:
     name: Noble Machines, Inc
+  universal:
+    name: Universal
   unqork:
     name: Unqork
   upstart:
@@ -2111,6 +2137,8 @@ lever:
     name: Acceldata
   acronaviation:
     name: Acron Aviation
+  advocate:
+    name: Advocate
   aeva:
     name: Aeva
   agile-defense:
@@ -2269,6 +2297,8 @@ lever:
     name: NUVACORE
   octoenergy:
     name: Octopus Energy
+  oliverwyman:
+    name: Oliverwyman
   olo:
     name: Olo
   openx:
@@ -2411,6 +2441,11 @@ workday:
     name: AllianceBernstein
     site: alliancebernsteincareers
     wd: wd1
+  accenture:
+    light: true
+    name: Accenture
+    site: AccentureCareers
+    wd: wd103
   accuray:
     light: true
     name: Accuray
@@ -3039,14 +3074,139 @@ workday:
     name: CSI
     site: CSI_Careers
     wd: wd1
+  curtisswright:
+    light: true
+    name: Curtiss-Wright
+    site: cw_external_career_site
+    wd: wd1
+  cvshealth:
+    light: true
+    name: CVS Health
+    site: CVS_Health_Careers
+    wd: wd1
+  danaher:
+    light: true
+    name: Danaher
+    site: DanaherJobs
+    wd: wd1
+  datarobot:
+    light: true
+    name: DataRobot
+    site: DataRobot_External_Careers
+    wd: wd1
+  davidyurman:
+    light: true
+    name: David Yurman
+    site: DavidYurmanCareers
+    wd: wd1
+  dfwairport:
+    light: true
+    name: Dallas Fort Worth International Airport
+    site: External
+    wd: wd5
+  dickssportinggoods:
+    light: true
+    name: Dick's Sporting Goods
+    site: DSG
+    wd: wd1
+  dimensional:
+    light: true
+    name: Dimensional Fund Advisors
+    site: dfa_careers
+    wd: wd5
   directsupply:
     light: true
     name: Direct Supply
     site: direct-supply-careers
     wd: wd501
+  dmainc:
+    light: true
+    name: DuCharme, McMillen & Associates
+    site: dma
+    wd: wd5
+  dow:
+    light: true
+    name: Dow Chemical Company
+    site: ExternalCareers
+    wd: wd1
+  draftkings:
+    light: true
+    name: DraftKings
+    site: Campus_Career_Portal
+    wd: wd1
+  draper:
+    light: true
+    name: Draper
+    site: Draper_Careers
+    wd: wd5
+  drivetime:
+    light: true
+    name: DriveTime
+    site: DriveTime
+    wd: wd1
+  earlywarning:
+    light: true
+    name: Early Warning
+    site: earlywarningcareers
+    wd: wd5
   ebay:
     name: eBay
     site: apply
+    wd: wd5
+  ebi:
+    light: true
+    name: Ensign-Bickford Aerospace & Defense Company
+    site: ebadcareers
+    wd: wd5
+  eisneramper:
+    light: true
+    name: EisnerAmper
+    site: EisnerAmperEarlyCareers
+    wd: wd1
+  elevancehealth:
+    light: true
+    name: Elevance Health
+    site: ELV-ET
+    wd: wd1
+  elkay:
+    light: true
+    name: Zurn Elkay Water Solutions
+    site: Elkay_External
+    wd: wd1
+  emcins:
+    light: true
+    name: EMC Insurance
+    site: EMC_Careers
+    wd: wd5
+  empower:
+    light: true
+    name: PanAgora
+    site: PanAgora
+    wd: wd12
+  entegris:
+    light: true
+    name: Entegris
+    site: entegriscareers
+    wd: wd1
+  entrust:
+    light: true
+    name: Entrust
+    site: entrustcareers
+    wd: wd1
+  equifax:
+    light: true
+    name: Equifax
+    site: UR_External
+    wd: wd5
+  ercot:
+    light: true
+    name: Ercot
+    site: ercot_careers
+    wd: wd1
+  everestre:
+    light: true
+    name: Everest
+    site: careers
     wd: wd5
   expedia:
     light: true
@@ -3088,6 +3248,11 @@ workday:
     name: Graco
     site: Graco_Careers
     wd: wd501
+  guidehouse:
+    light: true
+    name: Guidehouse
+    site: External
+    wd: wd1
   homedepot:
     name: Home Depot
     site: CareerDepot
@@ -3095,6 +3260,11 @@ workday:
   hpe:
     name: Hewlett Packard Enterprise (Houston)
     site: Jobsathpe
+    wd: wd5
+  icf:
+    light: true
+    name: ICF
+    site: ICFExternal_Career_Site
     wd: wd5
   jdpa:
     light: true
