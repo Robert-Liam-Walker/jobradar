@@ -345,6 +345,7 @@ prefilter:
   max_age_days: 60
 
 judge:
+  local_use_preferences: true
   # The first run has a backlog of ~1000 postings; at 200 a night it clears
   # in about five nights, then the nightly delta is small. Raise to burn it
   # down faster, lower to spend less of the Claude usage limit.

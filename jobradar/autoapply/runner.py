@@ -154,6 +154,7 @@ def company_tiers(con, names=None, classify=False) -> dict:
 
 
 TIER_ORDER = {"mid": 0, "high": 1, "low": 2}
+PRIORITY_TITLES = re.compile(r"prior.?art|patent (search|analyst|research|engineer|technical|specialist)|patent searcher|\bip analyst|intellectual property analyst", re.I)
 
 
 def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
@@ -173,7 +174,7 @@ def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
     tiers = company_tiers(con, {r["company"] for r in rows})
     for r in rows:
         r["tier"] = tiers.get(_norm_company(r["company"]), "mid")
-    rows.sort(key=lambda r: (TIER_ORDER[r["tier"]], -(r["fit_score"] or 0)))
+    rows.sort(key=lambda r: (0 if PRIORITY_TITLES.search(r["title"] or "") else 1, TIER_ORDER[r["tier"]], -(r["fit_score"] or 0)))
     out, seen, this_run = [], set(sent), set()
     for r in rows:
         company = (r["company"] or "").lower()

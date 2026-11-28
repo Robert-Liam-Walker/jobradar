@@ -91,6 +91,15 @@ profile:
     University, SAP in Palo Alto), but treat that as background, not preference.
     US-based roles only.
 
+    PRIORITY 1 (above everything else): prior art search analyst, patent search
+    analyst, patent searcher, patent analyst, patent research analyst, IP
+    analyst, patent technical specialist, patent engineer at patent search and IP
+    services firms (Clarivate, Lumenci, LexisNexis IP, Questel, Evalueserve and
+    similar), IP law firms and corporate IP departments. These hire CS graduates
+    without patent experience, and the candidate is headed to law school for
+    patent prosecution, so entry-level searching and analysis roles are the best
+    fit of all. Mark them apply whenever the role is open to entry level.
+
     ALSO TARGET: Sales Engineer, Solutions Engineer, Solutions Consultant,
     Pre-Sales Engineer, Customer Engineer, Technical Solutions Engineer. The
     technical half of the sales team: product demos, proofs of concept,
@@ -194,6 +203,18 @@ prefilter:
     - presales
     - pre-sales
     - customer engineer
+    - prior art
+    - patent search
+    - patent searcher
+    - patent analyst
+    - patent research
+    - patent engineer
+    - patent technical
+    - ip analyst
+    - intellectual property analyst
+    - patent agent
+    - patent specialist
+    - search analyst
   # Target-track titles: score bonus, so these are judged first.
   title_priority:
     - network engineer
@@ -261,6 +282,18 @@ prefilter:
     - presales
     - pre-sales
     - customer engineer
+    - prior art
+    - patent search
+    - patent searcher
+    - patent analyst
+    - patent research
+    - patent engineer
+    - patent technical
+    - ip analyst
+    - intellectual property analyst
+    - patent agent
+    - patent specialist
+    - search analyst
   # Reach-track titles (pure SWE): still pass, but score lower so they sort last.
   title_reach:
     - software engineer
@@ -463,7 +496,7 @@ sources:
                     it operations, integration engineer, release engineer,
                     middleware, storage engineer, technology analyst,
                     cloud support, build engineer, sales engineer,
-                    solutions engineer, solutions consultant]
+                    solutions engineer, solutions consultant, patent analyst, prior art search, patent search]
   workday_max_pages: 8   # 20 results/page; 3 pages capped every query at 60
   hn: true
   remotive: true

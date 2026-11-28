@@ -235,7 +235,12 @@ LOCAL_SYSTEM = textwrap.dedent("""\
     a software engineering internship) plus an MS in Computer Science in
     progress (May 2027). No security clearance, but eligible as a US citizen.
 
-    Wanted role families (all count equally):
+    Wanted role families. The first one is the top priority:
+      - PRIORITY: prior art search analyst, patent search analyst, patent
+        analyst, patent researcher, IP analyst, patent technical specialist at
+        patent search / IP services firms, law firms or corporate IP teams.
+        Always apply to these unless they require a law degree, bar admission,
+        or 3+ years of patent experience.
       - cloud, SRE, DevOps, platform, infrastructure, systems, release, build,
         operations and production engineering
       - application support, production support, systems analyst, systems
@@ -263,6 +268,9 @@ def _judge_batch_ollama(profile, jobs, jcfg) -> list[dict]:
     import requests
     url = jcfg.get("local_url", "http://localhost:11434").rstrip("/") + "/api/chat"
     prof = "Candidate resume:\n" + truncate(profile["resume"], 3500)
+    if jcfg.get("local_use_preferences"):
+        prof += ("\n\nCandidate preferences for this search (these override the role families and the location rule above):\n"
+                 + truncate(profile["preferences"], 3500))
     out = []
     for j in jobs:
         posting = (f"Company: {j['company']}\nTitle: {j['title']}\nLocation: {j['location'] or 'not stated'}\n\n"
