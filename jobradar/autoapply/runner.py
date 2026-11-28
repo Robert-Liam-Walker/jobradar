@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS applications (
 """
 
 
-SHORTENERS = ("go.vansh.nyc", "bit.ly", "lnkd.in", "tinyurl.com")
+SHORTENERS = ("go.vansh.nyc", "bit.ly", "lnkd.in", "tinyurl.com", "grnh.se")
 
 
 def resolve_url(url: str) -> str:
@@ -62,6 +62,11 @@ def _company_from_url(url: str) -> str | None:
     q = urlparse(url).query
     m = re.search(r"for=([\w-]+)", q)
     return m.group(1) if m else (parts[0] if parts else None)
+
+
+def _url_key(url: str) -> str:
+    u = urlparse(url or "")
+    return (u.netloc + u.path).rstrip("/").lower()
 
 
 def load_applicant() -> dict:
@@ -271,6 +276,12 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
         return "held"
     if opts["dry_run"]:
         _record(con, job, "dry_run", "filled, not submitted", detail)
+        if opts.get("pause"):
+            print(f"paused before submit: {form_url}  (close the browser window to continue)", flush=True)
+            try:
+                page.wait_for_event("close", timeout=0)
+            except Exception:
+                pass
         return "dry_run"
 
     submitted_at = mailcode.now()
@@ -313,7 +324,7 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
     return "failed"
 
 
-def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=False, console=None) -> dict:
+def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=False, console=None, pause=False) -> dict:
     from playwright.sync_api import sync_playwright
 
     applicant = load_applicant()
@@ -324,7 +335,8 @@ def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=Fal
     opts = {
         "model": pol.get("model", "sonnet"),
         "hold_on_optional_text": bool(pol.get("hold_on_optional_text", False)),
-        "dry_run": dry_run,
+        "dry_run": dry_run or pause,
+        "pause": pause,
         "resume": str(_resolve(applicant.get("resume_pdf") or config.load_config()["profile"]["resume_pdf"])),
     }
     headless = pol.get("headless", False) if headless is None else headless
@@ -333,8 +345,14 @@ def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=Fal
     counts = {}
     with db.connect() as con:
         con.executescript(TABLE)
-        jobs = [{"id": None, "url": u, "company": None, "title": None, "source": None} for u in urls] if urls \
+        jobs = [{"id": None, "url": resolve_url(u), "company": None, "title": None, "source": None} for u in urls] if urls \
             else select_jobs(con, ids, limit, retry)
+        if urls and not retry:
+            done = {_url_key(r[0]) for r in con.execute("SELECT url FROM applications WHERE outcome='submitted'")}
+            done |= {_url_key(r[0]) for r in con.execute("SELECT j.url FROM jobs j JOIN applications a ON a.job_id=j.id WHERE a.outcome='submitted'")}
+            for j in [j for j in jobs if _url_key(j["url"]) in done]:
+                (console.print if console else print)(f"already submitted, skipping: {j['url']}")
+                jobs.remove(j)
         if not jobs:
             return {"total": 0}
         with sync_playwright() as pw:

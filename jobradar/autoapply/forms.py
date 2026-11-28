@@ -300,14 +300,32 @@ def field_errors(page) -> list[str]:
     return [e.strip()[:160] for e in errs if e.strip()][:10]
 
 
+EXPAND_JS = r"""
+(rx) => {
+  const ADD_RE = /^\+?\s*add\s*(another|more|(an?\s+)?(new\s+)?(education|school|degree|experience|work experience|employment|employer|job|position|role))?\s*\+?$/i;
+  const re = new RegExp(rx);
+  const els = [...document.querySelectorAll('input, select, textarea')].filter(e => re.test(e.name || e.id || ''));
+  const idx = new Set(els.map(e => (e.name || e.id).match(/(\d+)$/)[1]));
+  document.querySelectorAll('[data-jr-add]').forEach(e => e.removeAttribute('data-jr-add'));
+  if (!els.length) return 0;
+  let n = els[els.length - 1];
+  for (let p = n.parentElement; p; p = p.parentElement) {
+    const b = [...p.querySelectorAll('button, a, [role=button]')].find(x => ADD_RE.test((x.innerText || x.getAttribute('aria-label') || '').trim()));
+    if (b) { b.setAttribute('data-jr-add', '1'); break; }
+  }
+  return idx.size;
+}
+"""
+
+
 def expand_history(page, employment: int, education: int) -> None:
-    for section, field_re, want in (("employment", r"^company-name-\d+$", employment), ("education", r"^school--\d+$", education)):
-        btn = page.locator(f".{section}--container .add-another-button")
-        if not btn.count():
-            continue
+    for field_re, want in ((r"^(company-name|title)-\d+$", employment), (r"^(school|degree|discipline)--\d+$", education)):
         for _ in range(10):
-            have = page.evaluate("(rx) => [...document.querySelectorAll('input')].filter(e => new RegExp(rx).test(e.name || e.id)).length", field_re)
+            have = page.evaluate(EXPAND_JS, field_re)
             if have == 0 or have >= want:
+                break
+            btn = page.locator('[data-jr-add="1"]')
+            if not btn.count():
                 break
             btn.first.click(timeout=5000)
             time.sleep(0.6)

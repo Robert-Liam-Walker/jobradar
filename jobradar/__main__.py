@@ -186,7 +186,7 @@ def cmd_apply(a, cfg):
     from .autoapply import runner
     try:
         s = runner.run(ids=a.ids, urls=a.url, limit=a.limit, dry_run=a.dry_run,
-                       headless=True if a.headless else None, retry=a.retry, console=console)
+                       headless=True if a.headless else None, retry=a.retry, console=console, pause=a.pause)
     except (FileNotFoundError, ValueError) as e:
         console.print(f"[bold red]{e}[/]")
         return {"postings_failed": 1}
@@ -301,6 +301,7 @@ def main(argv=None):
     s.add_argument("--url", nargs="*", help="apply to these posting URLs directly (no DB row)")
     s.add_argument("--limit", type=int, help="max postings this run (default run.max_per_run)")
     s.add_argument("--dry-run", action="store_true", help="fill the forms but never click submit")
+    s.add_argument("--pause", action="store_true", help="fill each form, never submit, and keep the window open until you close it")
     s.add_argument("--headless", action="store_true", help="no visible browser window")
     s.add_argument("--retry", action="store_true", help="include postings already submitted or held")
     s.set_defaults(fn=cmd_apply)
