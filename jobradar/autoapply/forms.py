@@ -104,6 +104,26 @@ def _greenhouse_slug(url: str, company: str | None, companies: dict) -> str | No
     for slug, entry in (companies.get("greenhouse") or {}).items():
         if company and (entry or {}).get("name", slug).lower() == company.lower():
             return slug
+    jid = (parse_qs(u.query).get("gh_jid") or [None])[0]
+    if not jid:
+        return None
+    cands = []
+    try:
+        import requests
+        html = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0"}).text.replace("\\/", "/")
+        cands += re.findall(r"greenhouse\.io/(?:embed/job_board(?:/js)?\?for=|embed/job_app\?for=|v1/boards/)?([a-z0-9_-]+)", html)
+        cands += re.findall(r"[?&]for=([a-z0-9_-]+)", html)
+    except Exception:
+        pass
+    host = u.netloc.split(":")[0].split(".")
+    cands.append(host[-2] if len(host) >= 2 else host[0])
+    seen = set()
+    for c in cands:
+        if c in seen or c in ("embed", "v1", "boards", "job_board", "job_app", "jobs", "www"):
+            continue
+        seen.add(c)
+        if get_json(f"https://boards-api.greenhouse.io/v1/boards/{c}/jobs/{jid}"):
+            return c
     return None
 
 
@@ -236,6 +256,19 @@ def fill(page, q: dict, value, resume_path: str | None = None) -> None:
                 return
             except Exception as e:
                 err = e
+        words = re.findall(r"\w+", str(value).casefold())
+        if len(words) > 1:
+            loc = page.locator(f'[data-jr="{q["id"]}"]')
+            loc.click(timeout=5000)
+            loc.fill("")
+            loc.press_sequentially(words[0], delay=25)
+            time.sleep(1.5)
+            opts = _visible_options(page, q["id"])
+            hits = [i for i, o in enumerate(opts) if set(words) <= set(re.findall(r"\w+", o.casefold()))]
+            if hits:
+                page.locator(f'[data-jr-o="{min(hits, key=lambda i: len(opts[i]))}"]').click(timeout=5000)
+                return
+            loc.press("Escape")
         raise err
     if kind == "yesno":
         page.locator(f'[data-jr="{q["id"]}"]').get_by_role("button", name=str(value), exact=True).click(timeout=5000)
@@ -354,3 +387,54 @@ def enter_code(page, code: str) -> None:
         page.locator('[data-jr-code="0"]').click(timeout=5000)
         page.keyboard.type(code, delay=60)
     time.sleep(0.8)
+
+
+HISTORY_JS = r"""
+() => {
+  const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const vals = [];
+  document.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), textarea').forEach(e => { if (e.value) vals.push(e.value); });
+  document.querySelectorAll('select').forEach(e => { const o = e.selectedOptions && e.selectedOptions[0]; if (o && o.value) vals.push(o.text); });
+  document.querySelectorAll('[class*="single-value"], [class*="singleValue"], [class*="multi-value__label"], [class*="multiValue"] div').forEach(e => { if (vis(e) && e.innerText.trim()) vals.push(e.innerText.trim()); });
+  const ids = [...document.querySelectorAll('input, select, textarea')].map(e => e.name || e.id || '');
+  const labels = [...document.querySelectorAll('label')].map(l => l.innerText.trim());
+  return {
+    values: vals,
+    employment: ids.some(i => /^(company-name|title)-\d+$/.test(i)) || labels.some(l => /^(company name|employer)\b/i.test(l)),
+    education: ids.some(i => /^(school|degree|discipline)--\d+$/.test(i)) || labels.some(l => /^(school|university)\b/i.test(l)),
+    discipline: ids.some(i => /^discipline--\d+$/.test(i)) || labels.some(l => /^(discipline|major|field of study)\b/i.test(l)),
+  };
+}
+"""
+
+
+def _variants(name: str) -> list[str]:
+    name = (name or "").strip()
+    out = [name] + [p.strip() for p in re.split(r"[()]", name) if p.strip()]
+    return [v.casefold() for v in out if v]
+
+
+def missing_history(text: str, applicant: dict, employment: bool, education: bool, discipline: bool = False) -> list[str]:
+    hay = re.sub(r"\s+", " ", text).casefold()
+    hist = applicant.get("history") or {}
+    has = lambda *names: any(v in hay for n in names for v in _variants(n))
+    missing = []
+    if employment:
+        for e in hist.get("employment") or []:
+            if not has(e.get("company")):
+                missing.append(f"employer {e.get('company')}")
+            elif e.get("title") and not has(e.get("title")):
+                missing.append(f"title {e.get('title')} ({e.get('company')})")
+    if education:
+        for e in hist.get("education") or []:
+            if not has(e.get("school"), e.get("school_name"), e.get("school_prefer")):
+                missing.append(f"school {e.get('school_name') or e.get('school')}")
+            elif discipline and e.get("discipline") and not has(e["discipline"], *(e.get("discipline_alts") or [])):
+                missing.append(f"discipline {e['discipline']} ({e.get('school_name') or e.get('school')})")
+    return missing
+
+
+def check_history(page, applicant: dict) -> dict:
+    r = page.evaluate(HISTORY_JS)
+    return {"employment_section": r["employment"], "education_section": r["education"],
+            "missing": missing_history("\n".join(r["values"]), applicant, r["employment"], r["education"], r["discipline"])}

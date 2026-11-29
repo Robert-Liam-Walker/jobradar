@@ -56,7 +56,13 @@ DEMOGRAPHIC = [
     (r"veteran", "veteran"),
     (r"disabilit", "disability"),
 ]
-DECLINE = re.compile(r"decline|prefer not|don.?t wish|do not wish|not to (answer|disclose|self)|not specified|undeclared|choose not|wish not", re.I)
+DECLINE = re.compile(r"decline|prefer not|rather not|not want to|don.?t wish|do not wish|not to (answer|disclose|self)|not specified|undeclared|choose not|wish not", re.I)
+
+
+TRUTH_PATTERNS = {
+    "veteran": r"\bnot\b.*\bveteran|\bno[nt]?[- ]?veteran|^no\b|^i am not\b",
+    "disability": r"^no\b|\bdo not have\b|\bdon.?t have\b|^i do not\b",
+}
 
 
 def demographic_choice(label: str, options: list[str], truths: dict):
@@ -65,21 +71,24 @@ def demographic_choice(label: str, options: list[str], truths: dict):
         if not re.search(pat, lab) or not options:
             continue
         dec = [o for o in options if DECLINE.search(o)]
-        if dec:
-            return min(dec, key=len)
-        if key == "race" and len(options) > 2:
+        real = [o for o in options if not DECLINE.search(o)]
+        pick = None
+        if key == "race" and len(real) > 2:
             parts = [str(x).casefold() for x in (truths or {}).get("race_components") or []]
-            multi = [o for o in options if any(o.strip().casefold().startswith(p) for p in parts)]
+            multi = [o for o in real if any(o.strip().casefold().startswith(p) for p in parts)]
             if len(multi) == len(parts) and truths.get("_multi"):
                 return multi
         want = str((truths or {}).get(key) or "").strip().casefold()
-        if not want:
-            return None
-        exact = [o for o in options if o.strip().casefold() == want]
-        if exact:
-            return exact[0]
-        hit = [o for o in options if o.strip().casefold().startswith(want) or re.search(r"\b" + re.escape(want) + r"\b", o.casefold())]
-        return min(hit, key=len) if hit else None
+        if want:
+            exact = [o for o in real if o.strip().casefold() == want]
+            hit = exact or [o for o in real if o.strip().casefold().startswith(want) or re.search(r"\b" + re.escape(want) + r"\b", o.casefold())]
+            if not hit and key in TRUTH_PATTERNS:
+                hit = [o for o in real if re.search(TRUTH_PATTERNS[key], o.strip(), re.I)]
+            if hit:
+                pick = min(hit, key=len)
+        if pick:
+            return pick
+        return min(dec, key=len) if dec else None
     return None
 
 
@@ -261,6 +270,8 @@ def history_field(q: dict, applicant: dict):
     key = HISTORY_FIELDS[m.group(1)]
     if key == "school":
         q["prefer"] = entry.get("school_prefer")
+    if entry.get(f"{key}_alts"):
+        q["alts"] = list(entry[f"{key}_alts"])
     return f"{section}[{i}]", key, entry.get(key)
 
 

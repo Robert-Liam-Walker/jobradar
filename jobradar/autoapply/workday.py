@@ -6,6 +6,7 @@ import time
 from urllib.parse import urlparse
 
 from .. import config
+from . import forms
 
 AID = lambda a: f'[data-automation-id="{a}"]'
 
@@ -739,6 +740,10 @@ def apply(page, job: dict, applicant: dict, opts: dict, mail_creds: tuple | None
         if name == "Review":
             detail["review"] = page.inner_text("body")[:20000]
             page.screenshot(path=shot, full_page=True)
+            detail["history_check"] = missing = forms.missing_history(detail["review"], applicant, True, True, bool(re.search(r"field of study|discipline|major", detail["review"], re.I)))
+            print(f"history check (Workday review): missing={missing or 'none'}", flush=True)
+            if missing and not opts["dry_run"]:
+                return "held", f"history check failed, missing {', '.join(missing)}", detail
             if opts["dry_run"]:
                 return "dry_run", "reached Review, not submitted", detail
             btn = visible(page, AID("pageFooterNextButton")) or visible(page, AID("bottom-navigation-next-button"))

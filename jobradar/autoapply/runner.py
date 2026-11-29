@@ -269,10 +269,35 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
             forms.fill(page, q, value, opts["resume"])
         except Exception as e:
             fill_errors.append(f"{q['clean_label']}: {str(e).splitlines()[0][:160]}")
+    try:
+        seen = {(q["label"], q.get("name")) for q in questions}
+        later = [q for q in forms.extract(page, platform) if (q["label"], q.get("name")) not in seen]
+        if later:
+            p2 = answer.plan(later, applicant, job, opts["model"], opts["hold_on_optional_text"])
+            detail["answered"] += p2["answered"]
+            detail["holds"] += p2["holds"]
+            by2 = {q["id"]: q for q in later}
+            for qid, value in p2["fills"].items():
+                try:
+                    forms.fill(page, by2[qid], value, opts["resume"])
+                except Exception as e:
+                    fill_errors.append(f"{by2[qid]['clean_label']}: {str(e).splitlines()[0][:160]}")
+            if p2["holds"]:
+                page.screenshot(path=shot, full_page=True)
+                _record(con, job, "held", p2["holds"][0], detail)
+                return "held"
+    except Exception as e:
+        fill_errors.append(f"follow-up questions: {str(e).splitlines()[0][:160]}")
     detail["fill_errors"] = fill_errors
     page.screenshot(path=shot, full_page=True)
     if fill_errors:
         _record(con, job, "held", f"could not fill {len(fill_errors)} field(s): {fill_errors[0]}", detail)
+        return "held"
+    detail["history_check"] = hc = forms.check_history(page, applicant)
+    print(f"history check: employment section={hc['employment_section']} education section={hc['education_section']} "
+          f"missing={hc['missing'] or 'none'}", flush=True)
+    if hc["missing"] and not opts["dry_run"]:
+        _record(con, job, "held", f"history check failed, missing {', '.join(hc['missing'])}", detail)
         return "held"
     if opts["dry_run"]:
         _record(con, job, "dry_run", "filled, not submitted", detail)
