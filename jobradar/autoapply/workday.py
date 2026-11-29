@@ -377,6 +377,28 @@ def _match(opts: list[str], want: str):
 
 
 def fill(page, q: dict, value) -> None:
+    try:
+        return _fill1(page, q, value)
+    except RuntimeError as e:
+        if q["kind"] not in ("dropdown", "prompt") or isinstance(value, (list, tuple)):
+            raise
+        err = e
+        for alt in q.get("alts") or []:
+            try:
+                close_popup(page)
+                return _fill1(page, q, alt)
+            except RuntimeError as e2:
+                err = e2
+        raise err
+
+
+DEGREE_ALTS = {
+    "master": ["Masters", "Master's", "Master's Degree", "Master of Science", "MS", "M.S.", "Master of Computer Science", "MCS", "Graduate Degree"],
+    "bachelor": ["Bachelors", "Bachelor's", "Bachelor's Degree", "Bachelor of Science", "BS", "B.S.", "Undergraduate Degree"],
+}
+
+
+def _fill1(page, q: dict, value) -> None:
     c = _cont(page, q)
     k = q["kind"]
     if k in ("text", "textarea"):
@@ -688,9 +710,13 @@ def experience_extra(applicant: dict):
                 return e.get("school") or e.get("school_name")
             return e.get("school_name") or e.get("school")
         if "degree" in k:
+            q["alts"] = DEGREE_ALTS.get(str(e.get("degree") or "").lower(), [])
             return e.get("degree")
         if "field" in k or "study" in k or "major" in k:
+            q["alts"] = list(e.get("discipline_alts") or [])
             return e.get("discipline")
+        if q["key"] in ("degree", "fieldOfStudy"):
+            q["alts"] = DEGREE_ALTS.get(str(e.get("degree") or "").lower(), []) if q["key"] == "degree" else list(e.get("discipline_alts") or [])
         return {
             "schoolName": e.get("school_name") or e.get("school"), "degree": e.get("degree"),
             "fieldOfStudy": e.get("discipline"), "gradeAverage": e.get("gpa") or "",
