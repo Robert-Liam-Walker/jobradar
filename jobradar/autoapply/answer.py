@@ -1,3 +1,4 @@
+import time
 import json
 import os
 import re
@@ -13,7 +14,9 @@ TEXT_RULES = [
     (r"legal (full )?name", "legal_name"),
     (r"preferred (first )?name|nickname|name you go by|goes by", "preferred_name"),
     (r"pronoun", "pronouns"),
-    (r"related to (anyone|any)|relatives? (who )?work|family members? (who )?work|know anyone (who )?works", "related_to_employee"),
+    (r"^if\b|\(n/a if not|enter n/a|respond with \W?n/a", "na"),
+    (r"related to|relatives?\b|family members?|know anyone (who )?works|relationships? with", "related_to_employee"),
+    (r"field of study|discipline|\bmajor\b|area of study", "field_of_study"),
     (r"visa (type|status)|immigration status|citizenship status", "visa_status"),
     (r"\bgpa\b|grade point", "gpa"),
     (r"sponsorship", "needs_sponsorship"),
@@ -103,11 +106,12 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "id": {"type": "string"},
-                    "action": {"type": "string", "enum": ["fact", "choose", "skip", "short_answer", "unsure"]},
+                    "action": {"type": "string", "enum": ["fact", "factual", "choose", "skip", "short_answer", "unsure"]},
                     "fact": {"type": "string"},
+                    "text": {"type": "string"},
                     "options": {"type": "array", "items": {"type": "string"}},
                 },
-                "required": ["id", "action", "fact", "options"],
+                "required": ["id", "action", "fact", "options", "text"],
                 "additionalProperties": False,
             },
         }
@@ -127,9 +131,22 @@ SYSTEM = textwrap.dedent("""\
                     from the question's option list. One option unless the
                     question is a checkbox group that allows several.
       skip          an optional question best left blank.
-      short_answer  a text field that needs a written answer that is not one of
-                    the facts (why this company, describe a project, cover
-                    letter text, anything open-ended).
+      factual       a text field whose answer is a short factual reply you can
+                    derive from the facts and policies, even though no single
+                    fact key holds it: a number of years of experience with
+                    a tool or area (from the experience policy; round down,
+                    never inflate; 0 when he has none), "N/A" for an
+                    "if yes, explain" follow-up whose trigger does not apply,
+                    "No" / "None" for relatives, conflicts, clearance level,
+                    certifications he does not hold, field of study, hours or
+                    schedule availability, willingness to relocate or work
+                    on-site, a comma-separated list of languages or tools he
+                    actually uses. Put the exact text in "text" (at most one
+                    short sentence). Never use this for opinions, motivation
+                    or anything descriptive.
+      short_answer  a text field that needs a written, open-ended answer
+                    (why this company, why you, describe a project, what
+                    excites you, cover letter text).
       unsure        a choice question the facts and policies do not settle.
 
     The candidate is an ordinary applicant with no unusual circumstances.
@@ -141,8 +158,8 @@ SYSTEM = textwrap.dedent("""\
     questions (gender, race, ethnicity, veteran, disability, orientation)
     follow the eeo policy. Required consent or acknowledgement checkboxes for
     privacy notices may be checked. Marketing or "contact me about future
-    jobs" opt-ins are optional: skip them. Leave "fact" as "" and "options"
-    as [] when they do not apply.
+    jobs" opt-ins are optional: skip them. Leave "fact" and "text" as "" and
+    "options" as [] when they do not apply.
 """)
 
 
@@ -311,6 +328,9 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
         if q["kind"] in TEXT_KINDS:
             if SKIP_TEXT.search(label):
                 continue
+            if re.fullmatch(r"\s*(today'?s\s+)?(signature\s+)?date\s*", label, re.I):
+                fills[q["id"]] = time.strftime("%m/%d/%Y")
+                continue
             key = _rule(TEXT_RULES, label)
             if key:
                 q["fact"] = key
@@ -350,6 +370,8 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
             label, act = q["clean_label"], a["action"]
             if q["kind"] in TEXT_KINDS:
                 v = fact_value(a["fact"], q, facts) if act == "fact" else None
+                if act == "factual" and (a.get("text") or "").strip():
+                    v = a["text"].strip()
                 if v:
                     fills[qid] = v
                 elif act == "fact" and q["required"]:

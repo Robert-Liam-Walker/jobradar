@@ -452,8 +452,8 @@ def fill(page, q: dict, value) -> None:
                 opt.evaluate("e => (e.labels && e.labels[0] ? e.labels[0] : e).click()")
         return
     if k == "date":
-        month, year = value
-        for part, v in (("Month", month), ("Year", year)):
+        parts = (("Month", value[0]), ("Day", value[1]), ("Year", value[2])) if len(value) == 3 else (("Month", value[0]), ("Year", value[1]))
+        for part, v in parts:
             if not v:
                 continue
             disp = c.locator(f'[data-automation-id="dateSection{part}-display"]')
@@ -593,6 +593,8 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
                 v = resume if re.search(r"resume|cv|upload", q["label"] + q["key"], re.I) else None
                 if v is None:
                     continue
+            if v is None and q["kind"] == "date" and re.search(r"^\s*(today'?s )?date\s*\*?$|signature date|date signed", q["label"], re.I):
+                v = (time.strftime("%m"), time.strftime("%d"), time.strftime("%Y"))
             if v is None and q["kind"] == "date":
                 if q["required"]:
                     res["holds"].append(f"date field with no rule: {q['label']}")
