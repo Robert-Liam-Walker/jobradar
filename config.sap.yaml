@@ -1,0 +1,151 @@
+# The SAP search: junior SAP Basis / SAP technical roles and technology or
+# implementation consultant roles, built on his two years as an SAP Technology
+# Consultant. Runs as its own search next to the nationwide one:
+#   python -m jobradar --search sap run --open
+# Rows live in data/sap/, verdicts never mix with the default search.
+#
+# inherit: true starts from config.yaml (resume, about text, judge settings).
+inherit: true
+
+profile:
+  preferences: |
+    THIS SEARCH IS FOR SAP AND IMPLEMENTATION-CONSULTING ROLES. The candidate
+    spent two years (July 2021 to Sept 2023) at SAP America as a Technology
+    Consultant doing SAP Basis and infrastructure work: transport management
+    across Dev/QA/Prod for an ECC to S/4HANA conversion, a Fiori hub-to-embedded
+    redeployment, and multi-cloud (AWS, GCP, Azure) demand coordination for SAP
+    product lines. Before that, 18 months of build/release and production
+    support at CGI Federal.
+
+    BEST MATCH (rank highest): junior or mid SAP Basis Administrator / SAP Basis
+    Consultant / SAP Basis Engineer / SAP Technical Consultant / SAP
+    Infrastructure / SAP NetWeaver or HANA administration / SAP on AWS, Azure or
+    GCP / SAP cloud operations / SAP system administrator / S/4HANA technical
+    roles. 0-5 years required is the sweet spot; "Associate", "Analyst",
+    "Consultant", "Engineer I/II" and unlevelled titles are all good. Basis
+    roles asking for 5-7 years are a "maybe", not a skip: two years of
+    hands-on Basis at SAP itself is strong evidence.
+
+    ALSO TARGET: Technology Consultant, Technical Consultant, Implementation
+    Consultant, Implementation Engineer, Implementation Specialist, Technical
+    Implementation, Solutions/Technology Analyst at consultancies and software
+    vendors (Big 4 and SAP partners such as Accenture, Deloitte, PwC, EY,
+    KPMG, IBM, Capgemini, Infosys, Cognizant, NTT DATA, Protiviti and boutique
+    SAP partners), plus customer-facing implementation and onboarding roles at
+    enterprise software companies (ERP, HCM, supply chain, CRM, ITSM). These
+    reward exactly what he did at SAP: client-facing technical delivery,
+    environment setup, cutover and releases across landscapes.
+
+    REACH (say "reach" in the reasoning): SAP functional roles (FI/CO, MM, SD,
+    PP, EWM, SuccessFactors, Ariba configuration) and ABAP development. He has
+    no functional module configuration experience and only light ABAP
+    exposure, so only mark these apply when explicitly entry-level or a
+    training program.
+
+    Not realistic (skip): SAP Architect, Basis Lead, Manager, Director,
+    Principal, Solution Architect, roles requiring 8+ years, and roles
+    requiring an active security clearance at start (a clearance the employer
+    will sponsor is fine; he is a US citizen with a clean background).
+
+    Location: anywhere in the United States; on-site, hybrid, remote and travel
+    (consulting travel up to 100%) are all fine and never a red flag.
+
+prefilter:
+  title_include:
+    - sap
+    - basis
+    - s/4
+    - s4hana
+    - s4 hana
+    - hana
+    - netweaver
+    - fiori
+    - abap
+    - " erp"
+    - "erp "
+    - technology consultant
+    - technical consultant
+    - implementation consultant
+    - implementation engineer
+    - implementation specialist
+    - implementation analyst
+    - implementation associate
+    - technical implementation
+    - technology analyst
+    - solutions consultant
+    - solution consultant
+  title_priority:
+    - basis
+    - sap technical
+    - sap infrastructure
+    - sap cloud
+    - sap system
+    - sap administrator
+    - sap admin
+    - sap engineer
+    - sap consultant
+    - netweaver
+    - hana
+    - technology consultant
+    - technical consultant
+    - implementation consultant
+    - implementation engineer
+    - implementation specialist
+  title_reach:
+    - abap
+    - fico
+    - fi/co
+    - " mm "
+    - " sd "
+    - ewm
+    - successfactors
+    - ariba
+    - functional
+  title_priority_bonus: 25
+  title_reach_penalty: 15
+  title_reach_senior_reject: true
+  category_reject: []
+  min_years_reject: 8
+  keywords_bonus:
+    - basis
+    - netweaver
+    - hana
+    - s/4hana
+    - s4hana
+    - transport
+    - stms
+    - charm
+    - solution manager
+    - solman
+    - fiori
+    - ecc
+    - system copy
+    - kernel
+    - support pack
+    - landscape
+    - cutover
+    - aws
+    - azure
+    - gcp
+    - linux
+    - implementation
+    - client-facing
+  min_score: 30
+  max_age_days: 45
+
+sources:
+  workday_queries: [sap basis, sap technical, sap consultant, sap administrator,
+                    sap hana, s/4hana, sap, basis administrator,
+                    technology consultant, technical consultant,
+                    implementation consultant, implementation engineer,
+                    implementation specialist]
+  hn: false
+  remotive: false
+  remoteok: false
+  usajobs: false
+  newgrad: false
+
+judge:
+  backend: claude-cli
+  cli_model: sonnet
+  max_per_run: 200

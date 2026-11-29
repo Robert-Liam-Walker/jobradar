@@ -397,7 +397,7 @@ HISTORY_JS = r"""
   document.querySelectorAll('select').forEach(e => { const o = e.selectedOptions && e.selectedOptions[0]; if (o && o.value) vals.push(o.text); });
   document.querySelectorAll('[class*="single-value"], [class*="singleValue"], [class*="multi-value__label"], [class*="multiValue"] div').forEach(e => { if (vis(e) && e.innerText.trim()) vals.push(e.innerText.trim()); });
   const ids = [...document.querySelectorAll('input, select, textarea')].map(e => e.name || e.id || '');
-  const labels = [...document.querySelectorAll('label')].map(l => l.innerText.trim());
+  const labels = [...document.querySelectorAll('label')].filter(l => { const c = l.control; return vis(l) && (!c || !/^(checkbox|radio|hidden|file)$/.test(c.type || '')) && !l.querySelector('input[type=checkbox], input[type=radio]'); }).map(l => l.innerText.trim());
   return {
     values: vals,
     employment: ids.some(i => /^(company-name|title)-\d+$/.test(i)) || labels.some(l => /^(company name|employer)\b/i.test(l)),
