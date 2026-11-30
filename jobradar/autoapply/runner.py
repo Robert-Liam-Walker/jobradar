@@ -322,6 +322,7 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
         return "dry_run"
 
     submitted_at = mailcode.now()
+    detail["consents_checked"] = forms.accept_demographic_consent(page)
     try:
         forms.submit(page)
     except Exception as e:

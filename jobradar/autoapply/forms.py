@@ -300,6 +300,25 @@ def fill(page, q: dict, value, resume_path: str | None = None) -> None:
     raise RuntimeError(f"unsupported field kind {kind}")
 
 
+CONSENT_JS = """() => {
+  const re = /(accept|agree|consent).{0,80}(demographic|self.?identif|voluntary|data|privacy)|(demographic|self.?identif|voluntary).{0,120}(accept|agree|consent)/i;
+  let n = 0;
+  for (const cb of document.querySelectorAll('input[type=checkbox]')) {
+    if (cb.checked) continue;
+    const lab = (cb.labels && cb.labels[0] ? cb.labels[0].innerText : '') || (cb.closest('label, fieldset, div') || {}).innerText || '';
+    if (re.test(lab) && lab.length < 1500) { cb.click(); n++; }
+  }
+  return n;
+}"""
+
+
+def accept_demographic_consent(page) -> int:
+    try:
+        return page.evaluate(CONSENT_JS)
+    except Exception:
+        return 0
+
+
 def submit(page) -> None:
     btn = page.get_by_role("button", name=re.compile(r"submit", re.I))
     n = btn.count()
