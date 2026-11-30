@@ -648,7 +648,7 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
             label = f"{q['section']}: {q['label']}" if q["section"] and q["section"].lower() not in q["label"].lower() else q["label"]
             opts = [q["label"]] if q["kind"] == "check" else q["options"]
             conv.append({"id": q["id"], "kind": KIND_MAP[q["kind"]], "label": label, "required": q["required"],
-                         "options": opts, "name": q["key"], "itype": q.get("itype", "text")})
+                         "options": opts, "name": q["key"], "itype": "number" if q["kind"] == "text" and re.search(r"salary|compensation|pay expectation|desired (base|pay)", q["label"], re.I) else q.get("itype", "text")})
         p = answer.plan(conv, applicant, job, model)
         res["holds"] += p["holds"]
         res["short_answers"] += p["short_answers"]
