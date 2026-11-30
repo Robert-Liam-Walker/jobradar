@@ -308,7 +308,7 @@ EXTRACT_JS = r"""
     } else if (c.querySelector('input[type="file"]')) {
       q.kind = 'file';
     } else if (c.querySelector('input')) {
-      const i = c.querySelector('input'); q.kind = 'text'; q.value = i.value; q.itype = i.type;
+      const i = c.querySelector('input'); q.kind = 'text'; q.value = i.value; q.itype = (i.type === 'number' || i.inputMode === 'numeric' || i.inputMode === 'decimal' || /numeric|number/i.test(i.getAttribute('data-automation-id') || '') || /numeric|number/i.test(c.getAttribute('data-automation-id') || '')) ? 'number' : i.type;
     } else continue;
     out.push(q);
   }
@@ -427,7 +427,7 @@ def _fill1(page, q: dict, value) -> None:
         i = _match(opts, str(value), bool(q.get("strict")))
         if i is None:
             close_popup(page)
-            raise RuntimeError(f"no dropdown option {value!r} in {opts[:6]}")
+            raise RuntimeError(f"no dropdown option {value!r} in {opts[:60]}")
         page.locator(f'[data-jr-o="{i}"]').click()
         time.sleep(0.5)
         return
@@ -457,7 +457,7 @@ def _fill1(page, q: dict, value) -> None:
                 i = 0
             if i is None:
                 close_popup(page)
-                raise RuntimeError(f"no prompt option {want!r} in {opts[:6]}")
+                raise RuntimeError(f"no prompt option {want!r} in {opts[:60]}")
             page.locator(f'[data-jr-o="{i}"]').click()
             time.sleep(1.2)
             if c.locator('[data-automation-id="selectedItem"]').count():
