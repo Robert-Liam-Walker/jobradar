@@ -322,6 +322,20 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
         _record(con, job, "failed", f"submit click failed: {e}", detail)
         return "failed"
     result = forms.wait_for_result(page)
+    if result == "captcha" and opts.get("captcha_wait") and not opts.get("headless"):
+        print(f"CAPTCHA waiting up to {opts['captcha_wait']}s for you to solve it in the browser: {form_url}", flush=True)
+        try:
+            page.bring_to_front()
+        except Exception:
+            pass
+        result = forms.wait_for_result(page, timeout=opts["captcha_wait"])
+        if result in ("captcha", "unknown") and not forms.captcha_challenge(page):
+            try:
+                forms.submit(page)
+            except Exception:
+                pass
+            result = forms.wait_for_result(page)
+        detail["captcha_waited"] = True
     if result == "verification" and os.environ.get("GMAIL_ADDRESS") and os.environ.get("GMAIL_APP_PASSWORD"):
         code = mailcode.fetch_code(os.environ["GMAIL_ADDRESS"], os.environ["GMAIL_APP_PASSWORD"], submitted_at,
                                    company=job.get("company") or _company_from_url(job["url"]), used=USED_CODES)
@@ -366,11 +380,13 @@ def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=Fal
     opts = {
         "model": pol.get("model", "sonnet"),
         "hold_on_optional_text": bool(pol.get("hold_on_optional_text", False)),
+        "captcha_wait": int(pol.get("captcha_wait", 600)),
         "dry_run": dry_run or pause,
         "pause": pause,
         "resume": str(_resolve(applicant.get("resume_pdf") or config.load_config()["profile"]["resume_pdf"])),
     }
     headless = pol.get("headless", False) if headless is None else headless
+    opts["headless"] = headless
     limit = limit or pol.get("max_per_run", 10)
     companies = load_companies()
     counts = {}
