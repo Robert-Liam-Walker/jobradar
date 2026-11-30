@@ -322,6 +322,9 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
         _record(con, job, "failed", f"submit click failed: {e}", detail)
         return "failed"
     result = forms.wait_for_result(page)
+    if result == "captcha" and "lever.co" in (form_url or ""):
+        _record(con, job, "held", "Lever captcha: Lever rejects captchas solved in the automated browser, apply in regular Chrome", detail)
+        return "held"
     if result == "captcha" and opts.get("captcha_wait") and not opts.get("headless"):
         print(f"CAPTCHA waiting up to {opts['captcha_wait']}s for you to solve it in the browser: {form_url}", flush=True)
         try:
