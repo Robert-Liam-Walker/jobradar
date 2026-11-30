@@ -289,6 +289,7 @@ def history_field(q: dict, applicant: dict):
         q["prefer"] = entry.get("school_prefer")
     if entry.get(f"{key}_alts"):
         q["alts"] = list(entry[f"{key}_alts"])
+        q["strict"] = key == "degree"
     return f"{section}[{i}]", key, entry.get(key)
 
 
@@ -325,6 +326,11 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
             elif q["required"]:
                 holds.append(f"missing fact 'city' for required field: {label}")
             continue
+        if q["kind"] in ("combobox", "typeahead") and _rule(TEXT_RULES, label) == "degree":
+            ed = ((applicant.get("history") or {}).get("education") or [{}])[0]
+            if ed.get("degree_alts"):
+                fills[q["id"]], q["alts"], q["strict"] = ed["degree"], list(ed["degree_alts"]), True
+                continue
         if q["kind"] in TEXT_KINDS:
             if SKIP_TEXT.search(label):
                 continue

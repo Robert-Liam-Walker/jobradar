@@ -371,9 +371,9 @@ def prompt_options(page, q) -> list[str]:
     return opts
 
 
-def _match(opts: list[str], want: str):
+def _match(opts: list[str], want: str, strict: bool = False):
     from .forms import _pick
-    return _pick(opts, want)
+    return _pick(opts, want, strict)
 
 
 def fill(page, q: dict, value) -> None:
@@ -398,6 +398,13 @@ DEGREE_ALTS = {
 }
 
 
+def _degree_alts(q: dict, e: dict) -> None:
+    if e.get("degree_alts"):
+        q["alts"], q["strict"] = list(e["degree_alts"]), True
+    else:
+        q["alts"] = DEGREE_ALTS.get(str(e.get("degree") or "").lower(), [])
+
+
 def _fill1(page, q: dict, value) -> None:
     c = _cont(page, q)
     k = q["kind"]
@@ -417,7 +424,7 @@ def _fill1(page, q: dict, value) -> None:
             b.click(force=True)
             time.sleep(1.5)
             opts = _options(page)
-        i = _match(opts, str(value))
+        i = _match(opts, str(value), bool(q.get("strict")))
         if i is None:
             close_popup(page)
             raise RuntimeError(f"no dropdown option {value!r} in {opts[:6]}")
@@ -433,7 +440,7 @@ def _fill1(page, q: dict, value) -> None:
         for depth in range(4):
             want = str(path[min(depth, len(path) - 1)])
             opts = _options(page)
-            i = _match(opts, want)
+            i = _match(opts, want, bool(q.get("strict")) and depth == 0)
             if q.get("prefer") and opts:
                 both = [n for n, o in enumerate(opts) if want.lower() in o.lower() and q["prefer"].lower() in o.lower()]
                 i = both[0] if both else i
@@ -442,7 +449,7 @@ def _fill1(page, q: dict, value) -> None:
                 inp.press("Enter")
                 time.sleep(2)
                 opts = _options(page)
-                i = _match(opts, want)
+                i = _match(opts, want, bool(q.get("strict")))
                 if q.get("prefer"):
                     both = [n for n, o in enumerate(opts) if q["prefer"].lower() in o.lower()]
                     i = both[0] if both else i
@@ -710,13 +717,16 @@ def experience_extra(applicant: dict):
                 return e.get("school") or e.get("school_name")
             return e.get("school_name") or e.get("school")
         if "degree" in k:
-            q["alts"] = DEGREE_ALTS.get(str(e.get("degree") or "").lower(), [])
+            _degree_alts(q, e)
             return e.get("degree")
         if "field" in k or "study" in k or "major" in k:
             q["alts"] = list(e.get("discipline_alts") or [])
             return e.get("discipline")
         if q["key"] in ("degree", "fieldOfStudy"):
-            q["alts"] = DEGREE_ALTS.get(str(e.get("degree") or "").lower(), []) if q["key"] == "degree" else list(e.get("discipline_alts") or [])
+            if q["key"] == "degree":
+                _degree_alts(q, e)
+            else:
+                q["alts"] = list(e.get("discipline_alts") or [])
         return {
             "schoolName": e.get("school_name") or e.get("school"), "degree": e.get("degree"),
             "fieldOfStudy": e.get("discipline"), "gradeAverage": e.get("gpa") or "",

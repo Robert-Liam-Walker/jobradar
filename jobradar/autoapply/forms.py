@@ -199,7 +199,15 @@ def extract(page, platform: str) -> list[dict]:
     return qs
 
 
-def _pick(options: list[str], want: str) -> int | None:
+def _norm(s: str) -> str:
+    s = re.sub(r"\s*\([^)]*\)\s*$", "", s)
+    return " ".join(re.sub(r"[.'’]", "", s).casefold().split())
+
+
+def _pick(options: list[str], want: str, strict: bool = False) -> int | None:
+    if strict:
+        w = _norm(want)
+        return next((i for i, o in enumerate(options) if _norm(o) == w), None)
     w = want.strip().casefold()
     low = [o.strip().casefold() for o in options]
     if w in low:
@@ -208,7 +216,7 @@ def _pick(options: list[str], want: str) -> int | None:
     return min(hits, key=lambda i: len(low[i])) if hits else None
 
 
-def _choose_combobox(page, qid: str, value: str, typeahead: bool, prefer: str | None = None) -> None:
+def _choose_combobox(page, qid: str, value: str, typeahead: bool, prefer: str | None = None, strict: bool = False) -> None:
     loc = page.locator(f'[data-jr="{qid}"]')
     loc.click(timeout=5000)
     loc.fill("")
@@ -221,11 +229,11 @@ def _choose_combobox(page, qid: str, value: str, typeahead: bool, prefer: str | 
             break
         time.sleep(0.4)
     i = None
-    if prefer:
+    if prefer and not strict:
         both = [k for k, o in enumerate(opts) if value.casefold() in o.casefold() and prefer.casefold() in o.casefold()]
         i = both[0] if both else None
     if i is None:
-        i = _pick(opts, value)
+        i = _pick(opts, value, strict)
     if i is None:
         loc.press("Escape")
         raise RuntimeError(f"no option matching {value!r} (saw {opts[:5]})")
@@ -252,10 +260,12 @@ def fill(page, q: dict, value, resume_path: str | None = None) -> None:
         err = None
         for t in tries:
             try:
-                _choose_combobox(page, q["id"], t, kind == "typeahead", q.get("prefer"))
+                _choose_combobox(page, q["id"], t, kind == "typeahead", q.get("prefer"), bool(q.get("strict")))
                 return
             except Exception as e:
                 err = e
+        if q.get("strict"):
+            raise err
         words = re.findall(r"\w+", str(value).casefold())
         if len(words) > 1:
             loc = page.locator(f'[data-jr="{q["id"]}"]')
