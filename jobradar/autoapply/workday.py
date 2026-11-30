@@ -97,7 +97,15 @@ def _type(el, value: str) -> None:
     el.press_sequentially(value, delay=15)
 
 
+def _email_button(page) -> None:
+    b = visible(page, AID("SignInWithEmailButton"))
+    if b:
+        b.click()
+        wait_visible(page, [AID("email")], 10)
+
+
 def _fill_creds(page, email: str, password: str, verify: bool) -> None:
+    _email_button(page)
     _, el = wait_visible(page, [AID("email")], 20)
     if not el:
         shot = ""
@@ -137,7 +145,8 @@ def _on_step(page) -> bool:
 
 
 def sign_in(page, email: str, password: str) -> str:
-    wait_visible(page, [AID("createAccountSubmitButton"), AID("signInSubmitButton")], 20)
+    wait_visible(page, [AID("createAccountSubmitButton"), AID("signInSubmitButton"), AID("SignInWithEmailButton")], 20)
+    _email_button(page)
     if visible(page, AID("createAccountSubmitButton")) and not visible(page, AID("signInSubmitButton")):
         click(page, "signInLink", 5)
         wait_visible(page, [AID("signInSubmitButton")], 10)
@@ -158,7 +167,8 @@ def sign_in(page, email: str, password: str) -> str:
 
 
 def create_account(page, email: str, password: str) -> str:
-    wait_visible(page, [AID("createAccountSubmitButton"), AID("signInSubmitButton")], 20)
+    wait_visible(page, [AID("createAccountSubmitButton"), AID("signInSubmitButton"), AID("SignInWithEmailButton")], 20)
+    _email_button(page)
     if not visible(page, AID("createAccountSubmitButton")):
         link = visible(page, AID("createAccountLink"))
         if link:
