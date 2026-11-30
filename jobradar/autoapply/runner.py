@@ -92,6 +92,9 @@ def out_dir() -> Path:
     return d
 
 
+ESSAY = re.compile(r"^short answer:.*(\bwhy\b|interest|excite|tell us|describe|share a project|passionate|what have you built|looking for in a role|standout|impressive|cover letter|proud)", re.I)
+
+
 def _record(con, job: dict, outcome: str, reason: str, detail: dict) -> None:
     d = out_dir()
     rec = {"at": db.now(), "job_id": job.get("id"), "company": job.get("company"), "title": job.get("title"),
@@ -119,6 +122,9 @@ def _record(con, job: dict, outcome: str, reason: str, detail: dict) -> None:
         if outcome == "submitted":
             con.execute("UPDATE jobs SET status='applied', status_at=?, notes=trim(coalesce(notes,'') || ' auto-applied') WHERE id=?",
                         (rec["at"], job["id"]))
+        if outcome == "held" and job.get("company") and ESSAY.search(reason):
+            con.execute("UPDATE jobs SET status='dismissed', status_at=?, notes=trim(coalesce(notes,'') || ' essay question, skipped') "
+                        "WHERE company=? AND status NOT IN ('applied','dismissed')", (rec["at"], job["company"]))
         con.commit()
 
 
