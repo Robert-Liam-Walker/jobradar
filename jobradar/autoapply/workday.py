@@ -627,6 +627,10 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
             if v is None and q["kind"] == "date" and facts.get("start_date_iso") and re.search(r"start(ing)? date|available to start|earliest .*start|when (can|could) you start|availability", q["label"], re.I):
                 y, m, d = facts["start_date_iso"].split("-")
                 v = (m, d, y)
+            if v is None and q["kind"] == "date" and re.search(r"graduat|complet(ed|ion) (of )?(your )?(studies|degree)", q["label"], re.I):
+                ed = ((applicant.get("history") or {}).get("education") or [{}])[0]
+                if ed.get("end_year"):
+                    v = (_month(ed.get("end_month")), "15", ed["end_year"])
             if v is None and q["kind"] == "date":
                 if q["required"]:
                     res["holds"].append(f"date field with no rule: {q['label']}")
