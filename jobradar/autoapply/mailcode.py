@@ -63,7 +63,9 @@ def fetch_code(address: str, password: str, since: datetime, timeout: float = 15
                 body = _text(msg)
                 if not HINT.search(f"{sender}\n{subject}\n{body[:3000]}"):
                     continue
-                if word and word not in re.sub(r"[^a-z0-9]", "", f"{subject}\n{body[:3000]}".lower()):
+                m = re.search(r"application (?:to|for|with) (.+)$", subject, re.I)
+                comp = re.sub(r"[^a-z0-9]", "", m.group(1).lower()) if m else ""
+                if word and word not in re.sub(r"[^a-z0-9]", "", f"{subject}\n{body[:3000]}".lower()) and not (len(comp) >= 3 and comp in word):
                     continue
                 code = extract_code(subject, body)
                 if code and code not in (used or set()):

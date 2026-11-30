@@ -622,7 +622,7 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
                 v = resume if re.search(r"resume|cv|upload", q["label"] + q["key"], re.I) else None
                 if v is None:
                     continue
-            if v is None and q["kind"] == "date" and re.search(r"^\s*(today'?s )?date\s*\*?$|signature date|date signed", q["label"], re.I):
+            if v is None and q["kind"] == "date" and re.search(r"^\s*(today'?s )?date\s*\*?$|signature date|date signed|^\s*i (understand|certify|acknowledge|attest|agree)|by (signing|entering)", q["label"], re.I):
                 v = (time.strftime("%m"), time.strftime("%d"), time.strftime("%Y"))
             if v is None and q["kind"] == "date":
                 if q["required"]:
