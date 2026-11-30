@@ -201,6 +201,7 @@ def extract(page, platform: str) -> list[dict]:
 
 def _norm(s: str) -> str:
     s = re.sub(r"\s*\([^)]*\)\s*$", "", s)
+    s = re.sub(r"\s*(,|\bor\b|/)\s*(an?\s+)?(\S+\s+)?equivalent\b.*$", "", s, flags=re.I)
     return " ".join(re.sub(r"[.'’]", "", s).casefold().split())
 
 
