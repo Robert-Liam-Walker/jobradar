@@ -365,6 +365,10 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
         if opt:
             fills[q["id"]] = opt
             continue
+        if keys and not q["options"] and q["kind"] in ("combobox", "typeahead") and facts.get(keys[0]):
+            fills[q["id"]] = facts[keys[0]]
+            q["alts"] = [facts[k] for k in keys[1:] if facts.get(k)]
+            continue
         llm_q.append(q)
 
     if llm_q:
