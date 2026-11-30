@@ -21,7 +21,13 @@ log = logging.getLogger("jobradar")
 
 APPLICANT_PATH = config.ROOT / "applicant.yaml"
 REQUIRED_POLICIES = ("work_authorization", "sponsorship")
-CHROME = Path("/Applications/Google Chrome.app")
+_CHROME_CANDIDATES = [
+    Path("/Applications/Google Chrome.app"),
+    Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe",
+    Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")) / "Google/Chrome/Application/chrome.exe",
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Google/Chrome/Application/chrome.exe",
+]
+CHROME = next((p for p in _CHROME_CANDIDATES if p.exists()), _CHROME_CANDIDATES[0])
 
 TABLE = """
 CREATE TABLE IF NOT EXISTS applications (

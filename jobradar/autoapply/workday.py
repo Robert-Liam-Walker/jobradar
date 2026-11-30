@@ -92,7 +92,7 @@ def start_application(page, url: str) -> str:
 
 def _type(el, value: str) -> None:
     el.click()
-    el.press("Meta+a")
+    el.press("ControlOrMeta+a")
     el.press("Backspace")
     el.press_sequentially(value, delay=15)
 
