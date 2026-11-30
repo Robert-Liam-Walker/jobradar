@@ -53,7 +53,7 @@ def fetch_code(address: str, password: str, since: datetime, timeout: float = 15
                 _, raw = imap.fetch(num, "(RFC822)")
                 msg = email.message_from_bytes(raw[0][1])
                 try:
-                    when = parsedate_to_datetime(msg["Date"])
+                    when = _date(msg)
                 except Exception:
                     continue
                 if when < since - timedelta(seconds=10):
@@ -79,6 +79,11 @@ def fetch_code(address: str, password: str, since: datetime, timeout: float = 15
     return None
 
 
+def _date(msg) -> datetime:
+    d = parsedate_to_datetime(msg["Date"])
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
 def now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -99,7 +104,7 @@ def fetch_link(address: str, password: str, since: datetime, must_contain: str, 
                 _, raw = imap.fetch(num, "(RFC822)")
                 msg = email.message_from_bytes(raw[0][1])
                 try:
-                    when = parsedate_to_datetime(msg["Date"])
+                    when = _date(msg)
                 except Exception:
                     continue
                 if when < since - timedelta(seconds=10):
@@ -139,7 +144,7 @@ def find_confirmation(address: str, password: str, since: datetime, company: str
                 _, raw = imap.fetch(num, "(BODY.PEEK[HEADER])")
                 msg = email.message_from_bytes(raw[0][1])
                 try:
-                    if parsedate_to_datetime(msg["Date"]) < since - timedelta(seconds=10):
+                    if _date(msg) < since - timedelta(seconds=10):
                         continue
                 except Exception:
                     continue
