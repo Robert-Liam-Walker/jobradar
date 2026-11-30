@@ -406,8 +406,9 @@ def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=Fal
             ctx = pw.chromium.launch_persistent_context(
                 str(out_dir() / "browser-wd"), headless=headless,
                 channel="chrome" if CHROME.exists() and not headless else None,
-                viewport={"width": 1280, "height": 1000},
-                args=["--disable-blink-features=AutomationControlled"], ignore_default_args=["--enable-automation"])
+                no_viewport=not headless, viewport={"width": 1280, "height": 1000} if headless else None,
+                args=["--disable-blink-features=AutomationControlled"] + ([] if headless else ["--start-maximized"]),
+                ignore_default_args=["--enable-automation"])
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
             for i, job in enumerate(jobs):
                 label = f"{job.get('company') or ''} {job.get('title') or ''}".strip() or job["url"]
