@@ -316,7 +316,12 @@ def captcha_challenge(page) -> bool:
             box = f.bounding_box()
         except Exception:
             box = None
-        if box and box["width"] > 100 and box["height"] > 100:
+        if not (box and box["width"] > 100 and box["height"] > 100):
+            continue
+        vp = page.viewport_size or {"width": 1e9, "height": 1e9}
+        onscreen = box["x"] + box["width"] > 0 and box["y"] + box["height"] > 0 and box["x"] < vp["width"] and box["y"] < vp["height"] + 2000
+        shown = f.evaluate("e => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === 'hidden' || c.display === 'none' || c.opacity === '0') return false; } return true; }")
+        if onscreen and shown:
             return True
     return False
 
