@@ -100,7 +100,18 @@ def _type(el, value: str) -> None:
 def _fill_creds(page, email: str, password: str, verify: bool) -> None:
     _, el = wait_visible(page, [AID("email")], 20)
     if not el:
-        raise RuntimeError("email field never appeared")
+        shot = ""
+        try:
+            from .runner import out_dir
+            shot = str(out_dir() / "shots" / f"signin-{int(time.time())}.png")
+            page.screenshot(path=shot, full_page=True)
+        except Exception:
+            pass
+        try:
+            body = " ".join(page.inner_text("body", timeout=3000).split())[:200]
+        except Exception:
+            body = ""
+        raise RuntimeError(f"email field never appeared at {page.url} ({body}) {shot}")
     _type(el, email)
     _type(visible(page, AID("password")), password)
     if verify:
