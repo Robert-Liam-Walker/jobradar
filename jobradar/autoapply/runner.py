@@ -280,7 +280,7 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
         try:
             forms.fill(page, q, value, opts["resume"])
         except Exception as e:
-            fill_errors.append(f"{q['clean_label']}: {str(e).splitlines()[0][:160]}")
+            fill_errors.append(f"{q['clean_label']}: {str(e).splitlines()[0][:700]}")
     try:
         seen = {(q["label"], q.get("name")) for q in questions}
         later = [q for q in forms.extract(page, platform) if (q["label"], q.get("name")) not in seen]
@@ -293,13 +293,13 @@ def apply_one(page, con, job: dict, applicant: dict, companies: dict, opts: dict
                 try:
                     forms.fill(page, by2[qid], value, opts["resume"])
                 except Exception as e:
-                    fill_errors.append(f"{by2[qid]['clean_label']}: {str(e).splitlines()[0][:160]}")
+                    fill_errors.append(f"{by2[qid]['clean_label']}: {str(e).splitlines()[0][:700]}")
             if p2["holds"]:
                 page.screenshot(path=shot, full_page=True)
                 _record(con, job, "held", p2["holds"][0], detail)
                 return "held"
     except Exception as e:
-        fill_errors.append(f"follow-up questions: {str(e).splitlines()[0][:160]}")
+        fill_errors.append(f"follow-up questions: {str(e).splitlines()[0][:700]}")
     detail["fill_errors"] = fill_errors
     page.screenshot(path=shot, full_page=True)
     if fill_errors:

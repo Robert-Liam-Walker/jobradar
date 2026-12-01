@@ -205,6 +205,16 @@ def _norm(s: str) -> str:
     return " ".join(re.sub(r"[.'’]", "", s).casefold().split())
 
 
+def degree_fallback(opts: list[str], value: str) -> str | None:
+    lvl = "master" if re.search(r"master|graduate", value, re.I) else "bachelor" if re.search(r"bachelor", value, re.I) else None
+    if not lvl:
+        return None
+    bad = r"\barts?\b|\bba\b|\bma\b|business|mba|fine|education|law|divinity|music|social"
+    cands = [o for o in opts if re.search(lvl, o, re.I) and not (re.search(bad, re.sub(r"\([^)]*\)", "", o), re.I) and not re.search(r"science|engineering", o, re.I))]
+    cands.sort(key=lambda o: (not re.search(r"science|engineering|computer", o, re.I), len(o)))
+    return cands[0] if cands else None
+
+
 def _pick(options: list[str], want: str, strict: bool = False) -> int | None:
     if strict:
         w = _norm(want)
@@ -266,6 +276,24 @@ def fill(page, q: dict, value, resume_path: str | None = None) -> None:
             except Exception as e:
                 err = e
         if q.get("strict"):
+            kw = "Master" if re.search(r"master|graduate", str(value), re.I) else "Bachelor" if re.search(r"bachelor", str(value), re.I) else None
+            if kw:
+                loc = page.locator(f'[data-jr="{q["id"]}"]')
+                seen = []
+                for typed in (kw, ""):
+                    loc.click(timeout=5000)
+                    loc.fill("")
+                    if typed:
+                        loc.press_sequentially(typed, delay=25)
+                    time.sleep(1.5)
+                    opts = _visible_options(page, q["id"])
+                    seen = seen or opts
+                    fb = degree_fallback(opts, str(value))
+                    if fb is not None:
+                        page.locator(f'[data-jr-o="{opts.index(fb)}"]').click(timeout=5000)
+                        return
+                    loc.press("Escape")
+                raise RuntimeError(f"{err} | {kw} options: {seen[:40]}")
             raise err
         words = re.findall(r"\w+", str(value).casefold())
         if len(words) > 1:
@@ -301,7 +329,7 @@ def fill(page, q: dict, value, resume_path: str | None = None) -> None:
 
 
 CONSENT_JS = """() => {
-  const re = /(accept|agree|consent).{0,80}(demographic|self.?identif|voluntary|data|privacy)|(demographic|self.?identif|voluntary).{0,120}(accept|agree|consent)/i;
+  const re = /(accept|agree|consent).{0,200}(demographic|self.?identif|voluntary|data|privacy)|(demographic|self.?identif|voluntary).{0,120}(accept|agree|consent)/i;
   let n = 0;
   for (const cb of document.querySelectorAll('input[type=checkbox]')) {
     if (cb.checked) continue;

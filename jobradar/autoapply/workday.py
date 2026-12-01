@@ -201,7 +201,11 @@ def reset_password(page, url: str, tenant: str, email: str, mail_creds: tuple) -
     if start_application(page, url) != "ok":
         return "could not reopen the application"
     if not _on_step(page) and not visible(page, AID("forgotPasswordLink")):
-        wait_visible(page, [AID("forgotPasswordLink")], 15)
+        wait_visible(page, [AID("forgotPasswordLink"), AID("SignInWithEmailButton")], 15)
+    _email_button(page)
+    if not visible(page, AID("forgotPasswordLink")) and visible(page, AID("signInLink")):
+        click(page, "signInLink", 5)
+        wait_visible(page, [AID("forgotPasswordLink")], 10)
     if visible(page, AID("createAccountSubmitButton")) and visible(page, AID("signInLink")):
         click(page, "signInLink", 5)
     if not click(page, "forgotPasswordLink", 10):
@@ -364,6 +368,31 @@ def _options(page) -> list:
     }""")
 
 
+def add_skills(page, q: dict, skills: list) -> list:
+    c = _cont(page, q)
+    added = []
+    for sk in skills[:10]:
+        inp = c.locator("input").first
+        _center(inp)
+        inp.click(force=True)
+        inp.fill("")
+        inp.press_sequentially(sk, delay=30)
+        inp.press("Enter")
+        time.sleep(2)
+        opts = _options(page)
+        i = next((n for n, o in enumerate(opts) if o.casefold() == sk.casefold()), None)
+        if i is None:
+            i = next((n for n, o in enumerate(opts) if re.fullmatch(re.escape(sk) + r"\s*(\(?(programming )?(language|software|platform|database|operating system)\)?|programming language)", o, re.I)), None)
+        if i is not None:
+            page.locator(f'[data-jr-o="{i}"]').click()
+            time.sleep(1)
+            added.append(opts[i])
+        close_popup(page)
+    if not added:
+        raise RuntimeError("no skills matched")
+    return added
+
+
 def close_popup(page) -> None:
     page.keyboard.press("Escape")
     h = visible(page, AID("jobTitleHeading"))
@@ -410,7 +439,34 @@ def fill(page, q: dict, value) -> None:
                 return _fill1(page, q, alt)
             except RuntimeError as e2:
                 err = e2
+        if q.get("strict") and q["kind"] == "dropdown":
+            try:
+                close_popup(page)
+                return _fill1(page, {**q, "degree_fb": str(value)}, "\u0000")
+            except RuntimeError as e3:
+                err = e3
+        fb = _degree_fallback(q, value) if q.get("strict") and q["kind"] == "dropdown" else None
+        if fb:
+            close_popup(page)
+            return _fill1(page, q, fb)
         raise err
+
+
+HEARD_PREFS = [r"company (web ?site|career)|career (site|page|web)|corporate (web ?site|career)", r"^web ?site$|company web|internet|online",
+                r"handshake", r"linkedin", r"job (board|posting|site|search)", r"university|college|campus", r"^other$|other"]
+
+
+def _heard_choice(opts: list[str]) -> str | None:
+    for pat in HEARD_PREFS:
+        hit = next((o for o in opts if re.search(pat, o, re.I) and not re.search(r"referr|employee|recruiter|agency", o, re.I)), None)
+        if hit:
+            return hit
+    return None
+
+
+def _degree_fallback(q: dict, value) -> str | None:
+    from .forms import degree_fallback
+    return degree_fallback(q.get("options") or [], str(value))
 
 
 DEGREE_ALTS = {
@@ -431,8 +487,13 @@ def _fill1(page, q: dict, value) -> None:
     k = q["kind"]
     if k in ("text", "textarea"):
         el = c.locator("textarea" if k == "textarea" else "input").first
+        _center(el)
         _type(el, str(value))
         el.press("Tab")
+        if k == "text" and el.input_value().strip() != str(value).strip():
+            _center(el)
+            el.fill(str(value))
+            el.press("Tab")
         return
     if k == "dropdown":
         b = c.locator('button[aria-haspopup="listbox"]').first
@@ -446,6 +507,10 @@ def _fill1(page, q: dict, value) -> None:
             time.sleep(1.5)
             opts = _options(page)
         i = _match(opts, str(value), bool(q.get("strict")))
+        if i is None and q.get("strict") and q.get("degree_fb"):
+            from .forms import degree_fallback
+            fb = degree_fallback(opts, q["degree_fb"])
+            i = opts.index(fb) if fb else None
         if i is None:
             close_popup(page)
             raise RuntimeError(f"no dropdown option {value!r} in {opts[:60]}")
@@ -497,7 +562,14 @@ def _fill1(page, q: dict, value) -> None:
         for v in (value if isinstance(value, list) else [value]):
             i = q["options"].index(v)
             opt = page.locator(f'[data-jr-opt="{q["id"]}:{i}"]')
-            opt.click(force=True)
+            oid = opt.get_attribute("id")
+            lab = page.locator(f'label[for="{oid}"]') if oid else None
+            if k == "checkbox" and lab is not None and lab.count() and lab.first.is_visible():
+                _center(lab.first)
+                lab.first.click()
+                time.sleep(0.4)
+            if not opt.is_checked():
+                opt.click(force=True)
             if not opt.is_checked():
                 opt.evaluate("e => (e.labels && e.labels[0] ? e.labels[0] : e).click()")
         return
@@ -639,11 +711,19 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
             v = extra(q) if extra else None
             if v is None:
                 v = direct_value(q, facts)
+            if v is None and q["kind"] in ("dropdown", "prompt") and re.search(r"how did you (hear|find|learn)|where did you (hear|find)|referral source|source of (application|referral)", q["label"], re.I):
+                v = _heard_choice(q.get("options") or [])
+            if v is None and q["kind"] == "prompt" and re.search(r"skill", q["label"] + " " + q["key"], re.I) and applicant.get("skills"):
+                try:
+                    res["answered"].append({"label": q["label"], "value": add_skills(page, q, applicant["skills"])})
+                except Exception as e:
+                    res["errors"].append(f"{q['label']}: {str(e).splitlines()[0][:300]}")
+                continue
             if v is None and q["kind"] == "file":
                 v = resume if re.search(r"resume|cv|upload", q["label"] + q["key"], re.I) else None
                 if v is None:
                     continue
-            if v is None and q["kind"] == "date" and re.search(r"^\s*(today'?s )?date\s*\*?$|signature date|date signed|^\s*i (understand|certify|acknowledge|attest|agree)|by (signing|entering)", q["label"], re.I):
+            if v is None and q["kind"] == "date" and re.search(r"^\s*(today'?s )?date\s*\*?$|today'?s date|current date|signature date|date signed|^\s*i (understand|certify|acknowledge|attest|agree)|by (signing|entering)", q["label"], re.I):
                 v = (time.strftime("%m"), time.strftime("%d"), time.strftime("%Y"))
             if v is None and q["kind"] == "date" and facts.get("start_date_iso") and re.search(r"start(ing)? date|available to (start|begin)|earliest .*(start|begin)|when (can|could|would) you (start|begin)|availab", q["label"], re.I):
                 y, m, d = facts["start_date_iso"].split("-")
@@ -663,7 +743,7 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
                     fill(page, q, v)
                     res["answered"].append({"label": q["label"], "value": "(resume file)" if q["kind"] == "file" else v})
                 except Exception as e:
-                    res["errors"].append(f"{q['label']}: {str(e).splitlines()[0][:150]}")
+                    res["errors"].append(f"{q['label']}: {str(e).splitlines()[0][:700]}")
                 continue
             llm.append(q)
         if not llm:
@@ -686,7 +766,23 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
                 fill(page, q, v)
                 res["answered"].append({"label": q["label"], "value": v})
             except Exception as e:
-                res["errors"].append(f"{q['label']}: {str(e).splitlines()[0][:150]}")
+                res["errors"].append(f"{q['label']}: {str(e).splitlines()[0][:700]}")
+    time.sleep(1)
+    for q in page_questions(page):
+        if q["kind"] != "text" or q["value"].strip():
+            continue
+        hit = next((a for a in res["answered"] if a["label"] == q["label"] and isinstance(a["value"], str) and a["value"]), None)
+        if hit:
+            try:
+                el = _cont(page, q).locator("input").first
+                _center(el)
+                el.click()
+                el.fill("")
+                el.press_sequentially(hit["value"], delay=40)
+                el.press("Tab")
+                time.sleep(0.5)
+            except Exception as e:
+                res["errors"].append(f"{q['label']}: refill failed: {str(e).splitlines()[0][:200]}")
     return res
 
 
@@ -721,12 +817,14 @@ def experience_extra(applicant: dict):
     facts = applicant.get("facts") or {}
 
     def extra(q):
-        m = re.match(r"^(Work Experience|Education|Websites) (\d+)$", q["section"])
+        m = re.match(r"^(Work Experience|Work or Other Experience|Work History|Professional Experience|Education|Websites) (\d+)$", q["section"])
         if q["key"] == "linkedInAccount":
             return facts.get("linkedin") or ""
         if not m:
             return None
         sec, i = m.group(1), int(m.group(2)) - 1
+        if sec not in ("Education", "Websites"):
+            sec = "Work Experience"
         if sec == "Websites":
             return facts.get("github") or facts.get("website") or None
         if sec == "Work Experience":
@@ -836,7 +934,8 @@ def apply(page, job: dict, applicant: dict, opts: dict, mail_creds: tuple | None
         extra = None
         if name == "My Experience":
             hist = applicant.get("history") or {}
-            ensure_blocks(page, "Work-Experience", len(hist.get("employment") or []))
+            wid = page.evaluate("() => { const g = [...document.querySelectorAll('[role=group][aria-labelledby$=\"-section\"]')].map(g => g.getAttribute('aria-labelledby').replace(/-section$/, '')).find(i => /experience|work/i.test(i) && !/education/i.test(i)); return g || 'Work-Experience'; }")
+            ensure_blocks(page, wid, len(hist.get("employment") or []))
             ensure_blocks(page, "Education", len(hist.get("education") or []))
             ensure_blocks(page, "Websites", 1)
             extra = experience_extra(applicant)
@@ -850,6 +949,11 @@ def apply(page, job: dict, applicant: dict, opts: dict, mail_creds: tuple | None
             why = (r["holds"] or [f"could not fill: {r['errors'][0]}"])[0]
             return "held", f"[{name}] {why}", detail
         nx = next_page(page)
+        if nx != "ok" and re.search(r"required and must have a value", nx):
+            time.sleep(2)
+            r2 = fill_page(page, applicant, job, opts["model"], opts["resume"], extra=extra)
+            detail["answered"] += [{"label": f"[{name}] (refill) {a['label']}", "value": a["value"]} for a in r2["answered"]]
+            nx = next_page(page)
         if nx != "ok":
             page.screenshot(path=shot, full_page=True)
             return "held", f"[{name}] could not continue: {nx}", detail
