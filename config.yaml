@@ -109,6 +109,14 @@ profile:
     merits like the target track. Entry to mid level only; quota-carrying
     account executive or business development roles are still out.
 
+    HARDWARE TRACK (a smaller side track, judge on the merits): entry-level and
+    new-grad hardware, embedded, firmware, FPGA/ASIC, design verification,
+    hardware validation and hardware test engineering. His B.S. from Santa Clara
+    is Computer Science and Engineering, so he qualifies as a Computer
+    Engineering graduate, and the MS adds systems depth. Mark apply when the role
+    is open to new grads or up to about 3 years. Electrical power, RF/analog
+    circuit design, PCB layout and mechanical roles are still out.
+
     Not interested in: Staff/Principal/Lead/Manager roles, frontend-only,
     mobile-only, ML research, roles requiring an active
     security clearance (TS/SCI), or roles requiring 6+ years. Note that needing
@@ -215,6 +223,18 @@ prefilter:
     - patent agent
     - patent specialist
     - search analyst
+    # hardware track (B.S. Computer Engineering); kept to ~15% of each apply run
+    - hardware
+    - firmware
+    - embedded
+    - fpga
+    - asic
+    - " rtl"
+    - silicon
+    - design verification
+    - verification engineer
+    - validation engineer
+    - hardware test
   # Target-track titles: score bonus, so these are judged first.
   title_priority:
     - network engineer
@@ -326,7 +346,7 @@ prefilter:
   # it costs roughly 70 maybe verdicts, so delete that one entry to get them
   # back. Product is deliberately NOT rejected: it is small and has produced
   # an apply.
-  category_reject: ["AI/ML/Data", "Hardware", "Quant"]
+  category_reject: ["AI/ML/Data", "Quant"]
   title_exclude:      # any of these in the title -> skip
     - staff
     - principal
@@ -388,8 +408,6 @@ prefilter:
     - security clearance
     - polygraph
     - with poly
-    - hardware
-    - firmware
     - electrical
     - mechanical
     - civil

@@ -1,5 +1,3 @@
-# Company boards to pull from. Entries marked light: true were added 2026-11-27 from boards linked in the
-# new-grad feeds and use workday_queries_light. Add more with `python -m jobradar companies add`.
 ashby:
   1password:
     name: 1Password
@@ -1140,6 +1138,8 @@ greenhouse:
     name: Buzzfeed
   c3ascend:
     name: 'C3 AI Ascend Internship Program: Summer 2027'
+  c5miinsightllc:
+    name: C5MI Insight
   calendly:
     name: Calendly
   calm:
@@ -1232,6 +1232,8 @@ greenhouse:
     name: Critical Mass
   crystaldynamics:
     name: Crystal Dynamics
+  csciconsulting:
+    name: CSCI Consulting
   cssmerge:
     name: ATOMS Careers page
   ctccampusboard:
@@ -1696,6 +1698,8 @@ greenhouse:
     name: Nimble Robotics
   nisc:
     name: National Information Solutions Cooperative (NISC)
+  northpointtechnology:
+    name: North Point Technology
   nuancelabs:
     name: Nuance Labs
   nuro:
@@ -2490,6 +2494,10 @@ workday:
     name: Alberta Investment Management Corporation
     site: AIMCoCareers
     wd: wd10
+  airproducts:
+    name: Air Products
+    site: AP0001
+    wd: wd5
   albemarle:
     light: true
     name: Ketjen
@@ -2876,6 +2884,10 @@ workday:
     name: Carrier Global
     site: jobs
     wd: wd5
+  cat:
+    name: Caterpillar
+    site: CaterpillarCareers
+    wd: wd5
   cboe:
     light: true
     name: Cboe
@@ -3030,6 +3042,10 @@ workday:
     name: Comscore
     site: External
     wd: wd5
+  conagrabrands:
+    name: Conagra
+    site: Careers_US
+    wd: wd1
   conehealth:
     light: true
     name: Cone Health
@@ -3144,6 +3160,10 @@ workday:
     name: DriveTime
     site: DriveTime
     wd: wd1
+  dxctechnology:
+    name: DXC Technology
+    site: DXCJobs
+    wd: wd1
   earlywarning:
     light: true
     name: Early Warning
@@ -3208,6 +3228,10 @@ workday:
     name: Everest
     site: careers
     wd: wd5
+  exactsciences:
+    name: Exact Sciences
+    site: Exact_Sciences
+    wd: wd1
   expedia:
     light: true
     name: Expedia Group
@@ -3223,6 +3247,10 @@ workday:
     name: First PREMIER Bank
     site: PREMIER_Careers
     wd: wd503
+  fis:
+    name: FIS
+    site: SearchJobs
+    wd: wd5
   fnbcorp:
     light: true
     name: First National Bank
@@ -3233,11 +3261,23 @@ workday:
     name: Foresters Financial
     site: ForestersFinancialCareers
     wd: wd3
+  gdit:
+    name: GDIT
+    site: External_Career_Site
+    wd: wd5
+  gilead:
+    name: Gilead
+    site: gileadcareers
+    wd: wd1
   giro:
     light: true
     name: GIRO
     site: GIRO
     wd: wd10
+  globalhr:
+    name: RTX
+    site: REC_RTX_Ext_Gateway
+    wd: wd5
   gorbel:
     light: true
     name: Gorbel
@@ -3261,10 +3301,18 @@ workday:
     name: Hewlett Packard Enterprise (Houston)
     site: Jobsathpe
     wd: wd5
+  hyvee:
+    name: Hy-Vee
+    site: HyVeeCareers
+    wd: wd1
   icf:
     light: true
     name: ICF
     site: ICFExternal_Career_Site
+    wd: wd5
+  jabil:
+    name: Jabil
+    site: Jabil_Careers
     wd: wd5
   jdpa:
     light: true
@@ -3274,6 +3322,14 @@ workday:
   kbr:
     name: KBR (Houston)
     site: KBR_Careers
+    wd: wd5
+  kyndryl:
+    name: Kyndryl
+    site: KyndrylProfessionalCareers
+    wd: wd5
+  leidos:
+    name: Leidos
+    site: External
     wd: wd5
   livenation:
     light: true
@@ -3285,24 +3341,76 @@ workday:
     name: Marmon Holdings
     site: Marmon_Careers
     wd: wd501
+  mckesson:
+    name: McKesson
+    site: External_Careers
+    wd: wd3
+  medline:
+    name: Medline
+    site: Medline
+    wd: wd5
+  medtronic:
+    name: Medtronic
+    site: MedtronicCareers
+    wd: wd1
+  micron:
+    name: Micron
+    site: External
+    wd: wd1
+  modernatx:
+    name: Moderna
+    site: M_tx
+    wd: wd1
+  motorolasolutions:
+    name: Motorola Solutions
+    site: Careers
+    wd: wd5
   multimatic:
     light: true
     name: Multimatic
     site: MMEC
     wd: wd10
+  ngc:
+    name: Northrop Grumman
+    site: Northrop_Grumman_External_Site
+    wd: wd1
+  novanta:
+    name: Novanta
+    site: novanta-careers
+    wd: wd5
   nvidia:
     name: NVIDIA
     site: NVIDIAExternalCareerSite
+    wd: wd5
+  oceanspray:
+    name: Ocean Spray
+    site: oceansprayjobs
     wd: wd5
   paypal:
     name: PayPal
     site: jobs
     wd: wd1
+  pfizer:
+    name: Pfizer
+    site: PfizerCareers
+    wd: wd1
+  pg:
+    name: P&G
+    site: '1000'
+    wd: wd5
+  pwc:
+    name: PwC
+    site: Global_Experienced_Careers
+    wd: wd3
   relx:
     light: true
     name: LexisNexis Risk Solutions
     site: RiskSolutions
     wd: wd3
+  resolvetech:
+    name: Resolve Tech Solutions
+    site: RTS
+    wd: wd1
   risepoint:
     light: true
     name: Risepoint
@@ -3322,10 +3430,18 @@ workday:
     name: Symbotic
     site: Symbotic
     wd: wd504
+  synnex:
+    name: TD SYNNEX
+    site: tdsynnexcareers
+    wd: wd5
   target:
     name: Target
     site: targetcareers
     wd: wd5
+  tmobile:
+    name: T-Mobile
+    site: External
+    wd: wd1
   toyota:
     light: true
     name: Toyota

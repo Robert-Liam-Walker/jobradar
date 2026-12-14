@@ -47,6 +47,12 @@ profile:
     requiring an active security clearance at start (a clearance the employer
     will sponsor is fine; he is a US citizen with a clean background).
 
+    Employment type: full-time, contract, contract-to-hire, temp-to-perm and
+    fixed-term roles are ALL wanted. Never lower a verdict or score, and never
+    list a red flag, because a role is a contract, is hourly, is through a
+    staffing or consulting firm, or has a 3-12 month term. A junior SAP Basis
+    contract is as good a match as a permanent one.
+
     Location: anywhere in the United States; on-site, hybrid, remote and travel
     (consulting travel up to 100%) are all fine and never a red flag.
 
@@ -134,11 +140,11 @@ prefilter:
   max_age_days: 45
 
 sources:
-  workday_queries: [sap basis, sap technical, sap consultant, sap administrator,
-                    sap hana, s/4hana, sap, basis administrator,
-                    technology consultant, technical consultant,
-                    implementation consultant, implementation engineer,
-                    implementation specialist]
+  # Basis-only queries, 2 pages each: the wide list (13 queries x 8 pages x 330
+  # boards) got this machine rate-limited by Workday on 2026-12-07.
+  workday_queries: [sap basis, basis administrator, sap administrator,
+                    sap technical, sap hana, sap support]
+  workday_max_pages: 2
   hn: false
   remotive: false
   remoteok: false

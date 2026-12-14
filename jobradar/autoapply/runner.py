@@ -37,6 +37,24 @@ CREATE TABLE IF NOT EXISTS applications (
 """
 
 
+HARDWARE_TITLES = re.compile(r"hardware|firmware|embedded|fpga|asic|\brtl\b|silicon|design verification|verification engineer|validation engineer|hardware test", re.I)
+HARDWARE_SHARE = 0.15
+
+
+def is_hardware(job: dict) -> bool:
+    return bool(HARDWARE_TITLES.search(job.get("title") or ""))
+
+
+def applicant_for(job: dict, applicant: dict) -> dict:
+    if not is_hardware(job):
+        return applicant
+    import copy
+    a = copy.deepcopy(applicant)
+    for ed in (a.get("history") or {}).get("education") or []:
+        ed.update(ed.pop("hardware", None) or {})
+    return a
+
+
 SHORTENERS = ("go.vansh.nyc", "bit.ly", "lnkd.in", "tinyurl.com", "grnh.se")
 
 
@@ -174,6 +192,37 @@ TIER_ORDER = {"mid": 0, "high": 1, "low": 2}
 PRIORITY_TITLES = re.compile(r"prior.?art|patent (search|analyst|research|engineer|technical|specialist)|patent searcher|\bip analyst|intellectual property analyst", re.I)
 
 
+def _url_key(url: str) -> str:
+    """Posting URL reduced to host + path so the same posting matches across
+    locale prefixes, query strings and trailing slashes."""
+    u = urlparse(url or "")
+    path = re.sub(r"^/[a-z]{2}-[A-Z]{2}(?=/)", "", u.path).rstrip("/")
+    host = u.netloc.lower()
+    if host == "boards.greenhouse.io":
+        host = "job-boards.greenhouse.io"
+    return (host + path).lower()
+
+
+def _submitted_url_keys() -> set:
+    """Postings submitted with `apply --url`: those have no job id, so they are
+    only in log.jsonl and the applications table never sees them. Without this
+    the queue re-submits them once a fetch stores the same posting (C5MI,
+    2026-12-08)."""
+    keys = set()
+    try:
+        with open(out_dir() / "log.jsonl", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                if rec.get("outcome") == "submitted":
+                    keys.update(_url_key(rec.get(k)) for k in ("url", "form_url") if rec.get(k))
+    except OSError:
+        pass
+    return keys
+
+
 def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
     con.executescript(TABLE)
     if ids:
@@ -192,8 +241,14 @@ def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
     for r in rows:
         r["tier"] = tiers.get(_norm_company(r["company"]), "mid")
     rows.sort(key=lambda r: (0 if PRIORITY_TITLES.search(r["title"] or "") else 1, TIER_ORDER[r["tier"]], -(r["fit_score"] or 0)))
-    out, seen, this_run = [], set(sent), set()
+    hw_quota = max(1, round(limit * HARDWARE_SHARE)) if limit else None
+    out, hw, seen, this_run = [], [], set(sent), set()
+    sent_urls = set() if retry else _submitted_url_keys()
     for r in rows:
+        if limit and len(out) >= limit and len(hw) >= hw_quota:
+            break
+        if _url_key(r["url"]) in sent_urls:
+            continue
         company = (r["company"] or "").lower()
         key = (company, (r["title"] or "").lower())
         if key in seen or per_company.get(company, 0) >= MAX_PER_COMPANY or company in this_run:
@@ -203,11 +258,19 @@ def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
             if not retry:
                 _record(con, r, "skipped", f"unsupported site: {urlparse(r['url']).netloc}", {})
             continue
+        bucket = hw if is_hardware(r) else out
+        if limit and len(bucket) >= (hw_quota if bucket is hw else limit):
+            continue
         seen.add(key)
         this_run.add(company)
-        out.append(r)
-        if limit and len(out) >= limit:
-            break
+        bucket.append(r)
+    if not limit:
+        return out + hw
+    hw = hw[:hw_quota]
+    out = out[:limit - len(hw)]
+    step = max(1, (len(out) + len(hw)) // max(1, len(hw)))
+    for i, h in enumerate(hw):
+        out.insert(min(len(out), i * step + step - 1), h)
     return out
 
 
@@ -423,7 +486,7 @@ def run(ids=None, urls=None, limit=None, dry_run=False, headless=None, retry=Fal
             for i, job in enumerate(jobs):
                 label = f"{job.get('company') or ''} {job.get('title') or ''}".strip() or job["url"]
                 try:
-                    outcome = apply_one(page, con, job, applicant, companies, opts)
+                    outcome = apply_one(page, con, job, applicant_for(job, applicant), companies, opts)
                 except Exception as e:
                     outcome = "failed"
                     try:

@@ -904,7 +904,7 @@ def apply(page, job: dict, applicant: dict, opts: dict, mail_creds: tuple | None
         if name == "Review":
             detail["review"] = page.inner_text("body")[:20000]
             page.screenshot(path=shot, full_page=True)
-            detail["history_check"] = missing = forms.missing_history(detail["review"], applicant, True, True, bool(re.search(r"field of study|discipline|major", detail["review"], re.I)))
+            detail["history_check"] = missing = forms.missing_history(detail["review"], applicant, bool(re.search(r"\n(Work Experience|Work or Other Experience|Professional Experience|Work History|Employment History)\b", detail["review"])), bool(re.search(r"\nEducation\b", detail["review"])), bool(re.search(r"field of study|discipline|major", detail["review"], re.I)))
             print(f"history check (Workday review): missing={missing or 'none'}", flush=True)
             if missing and not opts["dry_run"]:
                 return "held", f"history check failed, missing {', '.join(missing)}", detail

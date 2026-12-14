@@ -248,6 +248,9 @@ LOCAL_SYSTEM = textwrap.dedent("""\
       - sales engineer, solutions engineer, solutions consultant, pre-sales,
         customer engineer (technical demo/POC roles on the sales team)
       - software engineer roles open to new grads or up to about 3 years
+      - hardware, embedded, firmware, FPGA/ASIC, design verification, hardware
+        validation and hardware test roles open to new grads (he has a B.S. in
+        Computer Science and Engineering)
 
     apply  - a wanted role family at entry to mid level. A posting asking for up
              to 5 years of experience is still an apply. "US citizen" or
@@ -256,9 +259,16 @@ LOCAL_SYSTEM = textwrap.dedent("""\
              a stretch.
     skip   - senior/staff/principal/lead/manager titles, 6+ years required, an
              ACTIVE clearance required before starting, outside the United
-             States, or a different discipline: hardware, electrical, mechanical,
+             States, or a different discipline: electrical power, RF/analog, mechanical,
              data science, ML research, account executive or other quota-carrying
              sales, marketing, recruiting.
+
+    Hardware is a wanted family, not a different discipline. His B.S. is in
+    Computer Science and Engineering, which counts as a Computer Engineering
+    degree. Never skip a posting for being hardware, embedded, firmware,
+    FPGA/ASIC, verification or validation work; judge it on level and years
+    like any other wanted role. Internships and co-ops for Summer 2027 are
+    wanted too.
 
     Location inside the United States never matters. fit_score is 0-100.
     reasoning is one or two short sentences.""")
