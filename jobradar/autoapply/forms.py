@@ -191,6 +191,16 @@ def extract(page, platform: str) -> list[dict]:
             loc.press("Escape")
         except Exception:
             opts = []
+        if not opts:
+            # Slow or covered dropdown: scroll to it and click through any overlay.
+            try:
+                loc.scroll_into_view_if_needed(timeout=3000)
+                loc.click(timeout=5000, force=True)
+                time.sleep(1.5)
+                opts = _visible_options(page, q["id"])
+                loc.press("Escape")
+            except Exception:
+                opts = []
         if not opts or (len(opts) == 1 and re.search(r"no options|type to search|start typing", opts[0], re.I)):
             q["kind"] = "typeahead"
             q["options"] = []

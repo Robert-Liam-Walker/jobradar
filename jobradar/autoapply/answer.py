@@ -50,7 +50,7 @@ HOW_HEARD_ALTS = ["Company website", "Company careers", "Careers page", "Career 
 SKIP_TEXT = re.compile(r"twitter|\bx \(formerly|^custom$|middle name|suffix|address line 2|apartment|suite", re.I)
 CHOICE_RULES = [(r"^country\b|country code|^country\*?$", ("country",)), (r"^state\b|province", ("state", "state_code"))]
 SENSITIVE = re.compile(
-    r"social security|\bssn\b|date of birth|birth ?date|\bdob\b|driver'?s licen[cs]e|bank account|routing number|"
+    r"social security|\bssn\b|date of birth|birth ?date|\bdob\b|driver'?s licen[cs]e (number|no\b|#|id)|licen[cs]e number|bank account|routing number|"
     r"passport number|credit card|mother'?s maiden", re.I)
 DEMOGRAPHIC = [
     (r"hispanic|latin[oa]", "hispanic"),
@@ -141,7 +141,15 @@ SYSTEM = textwrap.dedent("""\
                     certifications he does not hold, field of study, hours or
                     schedule availability, willingness to relocate or work
                     on-site, a comma-separated list of languages or tools he
-                    actually uses. Put the exact text in "text" (at most one
+                    actually uses. A text field that asks a yes/no question
+                    (are you open to, willing to, able to, at least 18,
+                    authorized, comfortable with, do you have) is factual:
+                    answer "Yes" or "No" by the same rules as a choice
+                    question. A text field asking which tools, systems, ERPs,
+                    languages or platforms he has experience with is factual:
+                    list the ones in the facts, resume and policies. A text
+                    field asking when he can start is factual: the start_date
+                    fact. Put the exact text in "text" (at most one
                     short sentence). Never use this for opinions, motivation
                     or anything descriptive.
       short_answer  a text field that needs a written, open-ended answer
@@ -271,7 +279,12 @@ def fact_value(key: str, q: dict, facts: dict):
         return "N/A"
     if key == "start_date" and q.get("itype") == "date":
         return facts.get("start_date_iso") or None
-    return facts.get(key) or None
+    v = facts.get(key)
+    if v is None and "." in key:  # nested fact such as demographics.gender
+        v = facts
+        for part in key.split("."):
+            v = v.get(part) if isinstance(v, dict) else None
+    return v or None
 
 
 def _clean(label: str) -> str:
@@ -410,6 +423,18 @@ def plan(questions: list[dict], applicant: dict, job: dict, model: str, hold_on_
                 v = fact_value(a["fact"], q, facts) if act == "fact" else None
                 if act == "factual" and (a.get("text") or "").strip():
                     v = a["text"].strip()
+                if not v and act == "short_answer" and 0 < len((a.get("text") or "").strip()) <= 120:
+                    # The model sometimes labels a one-line factual reply as a
+                    # short answer; a reply this short is not an essay.
+                    v = a["text"].strip()
+                if not v and act == "fact" and a.get("fact") in {str(x) for x in facts.values() if isinstance(x, (str, int, float))}:
+                    v = a["fact"]  # the value itself was returned in place of its key
+                if not v and act == "choose" and a.get("options"):
+                    # A dropdown whose options did not load is scraped as a text
+                    # field; the model still answers it as a choice.
+                    v = a["options"][0]
+                if os.environ.get("JOBRADAR_DEBUG"):
+                    print(f"plan: {q['kind']} {label[:70]!r} -> {act} {a.get('text') or a.get('options') or a.get('fact')!r}", flush=True)
                 if v:
                     fills[qid] = v
                 elif act == "fact" and q["required"]:

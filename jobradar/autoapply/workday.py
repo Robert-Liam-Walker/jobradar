@@ -725,7 +725,7 @@ def fill_page(page, applicant: dict, job: dict, model: str, resume: str, extra=N
                     continue
             if v is None and q["kind"] == "date" and re.search(r"^\s*(today'?s )?date\s*\*?$|today'?s date|current date|signature date|date signed|^\s*i (understand|certify|acknowledge|attest|agree)|by (signing|entering)", q["label"], re.I):
                 v = (time.strftime("%m"), time.strftime("%d"), time.strftime("%Y"))
-            if v is None and q["kind"] == "date" and facts.get("start_date_iso") and re.search(r"start(ing)? date|available to (start|begin)|earliest .*(start|begin)|when (can|could|would) you (start|begin)|availab", q["label"], re.I):
+            if v is None and q["kind"] == "date" and facts.get("start_date_iso") and re.search(r"start(ing)? date|available to (start|begin)|earliest .*(start|begin)|when (can|could|would) you (start|begin)|(when|date) .*able to (start|begin|join)|availab", q["label"], re.I):
                 y, m, d = facts["start_date_iso"].split("-")
                 v = (m, d, y)
             if v is None and q["kind"] == "date" and re.search(r"graduat|complet(ed|ion) (of )?(your )?(studies|degree)", q["label"], re.I):
