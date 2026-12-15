@@ -129,7 +129,22 @@ def score(job: dict, rules: dict) -> tuple[int, bool, str]:
             pts -= rules.get("title_senior_penalty", 15)
             reasons.append("reach:senior")
 
-    exc = [k for k in rules["title_exclude"] if k.lower() in title]
+    # Title families a recruiter has actually responded to get a small extra
+    # bonus on top of the track bonus, so they are judged first.
+    traction = [k for k in rules.get("title_traction", []) if k.lower() in title]
+    # The responses were all for entry and mid level roles, so a senior title
+    # keeps its track score but does not get the extra bonus.
+    if traction and not any(k.lower() in title for k in rules.get("title_senior_terms", [])):
+        pts += rules.get("title_traction_bonus", 10)
+        reasons.append(f"traction({traction[0].strip()})")
+
+    # Exempt phrases are blanked before the exclude check, so "architect" does
+    # not reject "Forward Deployed Architect" while "staff" still rejects
+    # "Staff Solutions Architect".
+    ex_title = title
+    for k in rules.get("title_exclude_exempt", []):
+        ex_title = ex_title.replace(k.lower(), " ")
+    exc = [k for k in rules["title_exclude"] if k.lower() in ex_title]
     if exc:
         return 0, False, f"title excluded ({exc[0].strip()})"
 

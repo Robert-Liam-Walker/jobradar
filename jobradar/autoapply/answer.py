@@ -35,8 +35,8 @@ TEXT_RULES = [
     (r"street|address line 1|^address\b|mailing address|home address|residential address", "address_line1"),
     (r"^city$|^city\b(?!.*state)", "city"),
     (r"^state\b|province", "state"),
-    (r"current (company|employer)|most recent (company|employer)|^company$", "current_company"),
-    (r"current (job )?title|current role|most recent (job )?title|^title$", "current_title"),
+    (r"current( or (previous|prior|former|most recent|last))? (company|employer)|most recent (company|employer)|^company$", "current_company"),
+    (r"current( or (previous|prior|former|most recent|last))? (job )?title|current role|most recent (job )?title|^title$", "current_title"),
     (r"how did you (hear|find|learn)|where did you (hear|find)|referral source", "how_heard"),
     (r"on target earnings|\bote\b", "ote"),
     (r"salary|compensation|pay expectation|desired (base|pay)", "salary_expectation"),
@@ -147,14 +147,29 @@ SYSTEM = textwrap.dedent("""\
       short_answer  a text field that needs a written, open-ended answer
                     (why this company, why you, describe a project, what
                     excites you, cover letter text).
-      unsure        a choice question the facts and policies do not settle.
+      unsure        last resort only: a choice question where every option
+                    would state something false about a credential or fact
+                    the policies explicitly say he does not have.
 
     The candidate is an ordinary applicant with no unusual circumstances.
     For screening questions about special situations, pick the ordinary
     answer that keeps the application eligible (usually No); for
     eligibility questions, answer Yes. Follow the screening_default policy.
-    Answer unsure only for a question that asks for a specific fact the
-    facts and policies do not contain and no ordinary default exists. Voluntary demographic
+    Never hold an application over a logistics, access, availability or
+    willingness question. He has a car, a driver's license, a phone, a
+    computer, home internet, a mailing address and a passport; he can
+    travel any amount, relocate anywhere, commute, work any schedule or
+    shift, work on-site, start on any date, attend any interview or
+    assessment, and pass a background check and drug screen. If the form
+    asks whether he has, can get or is willing to do something of this kind
+    and the facts do not mention it, the answer is Yes: pick the option that
+    keeps him eligible. Follow the say_yes policy. The only questions
+    answered No or None are the ones where a policy states the fact
+    outright (certifications, clearance held, sponsorship, CPA, relatives,
+    government employment, years of experience): answer those truthfully
+    from the policy and never claim a credential he does not hold. A choice
+    question that no fact or policy settles still gets the best eligible
+    option, not unsure. Voluntary demographic
     questions (gender, race, ethnicity, veteran, disability, orientation)
     follow the eeo policy. Required consent or acknowledgement checkboxes for
     privacy notices may be checked. Marketing or "contact me about future
@@ -164,6 +179,16 @@ SYSTEM = textwrap.dedent("""\
 
 
 def _proc_output(r) -> str:
+    # claude -p --output-format json reports its own failures inside the JSON
+    # ("result", "api_error_status"); the tail of the raw blob is only usage
+    # counters, so pull the message out first.
+    try:
+        j = json.loads(r.stdout)
+        msg = " ".join(str(j[k]) for k in ("api_error_status", "subtype", "result") if j.get(k))
+        if msg.strip():
+            return msg[:400]
+    except Exception:
+        pass
     return " | ".join(p.strip() for p in (r.stderr, r.stdout) if p and p.strip())[-800:]
 
 
@@ -177,7 +202,10 @@ def ask_claude(questions: list[dict], facts: dict, applicant: dict, job: dict, m
     }
     cmd = ["claude", "-p", "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
            "--system-prompt", SYSTEM, "--model", model, "--tools", "", "--no-session-persistence"]
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+    # This backend is meant to run on the Claude Code login. An ANTHROPIC_API_KEY
+    # in the environment takes precedence over the login, and a stale one makes
+    # every call fail with 401, so it is not passed to the child.
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ANTHROPIC_API_KEY")}
     r = subprocess.run(cmd, input=json.dumps(payload, indent=1), capture_output=True, text=True, encoding="utf-8",
                        shell=(os.name == "nt"), env=env, timeout=300)
     if r.returncode != 0:

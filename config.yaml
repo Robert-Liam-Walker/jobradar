@@ -99,6 +99,10 @@ profile:
     without patent experience, and the candidate is headed to law school for
     patent prosecution, so entry-level searching and analysis roles are the best
     fit of all. Mark them apply whenever the role is open to entry level.
+    USPTO Patent Examiner (federal series 1224) belongs in this tier too: it
+    hires CS and computer engineering graduates and needs no registration.
+    He has not passed the USPTO registration exam (the patent bar), so a role
+    that requires a registered patent agent or patent attorney is a skip.
 
     ALSO TARGET: Sales Engineer, Solutions Engineer, Solutions Consultant,
     Pre-Sales Engineer, Customer Engineer, Technical Solutions Engineer. The
@@ -116,6 +120,20 @@ profile:
     Engineering graduate, and the MS adds systems depth. Mark apply when the role
     is open to new grads or up to about 3 years. Electrical power, RF/analog
     circuit design, PCB layout and mechanical roles are still out.
+
+    RESPONSE SIGNAL (weight these up): the titles that have drawn real
+    recruiter contact so far are client-facing delivery roles: Forward
+    Deployed Engineer/Architect, Implementation Consultant/Specialist/Engineer,
+    Solutions Consultant, Technical or Technology Consultant, Software
+    Developer Consultant, SAP application consulting, and federal consulting
+    (Accenture Federal Services called about an application). A recruiter at
+    HighRadius reached out unprompted for Forward Deployed Architect, a
+    business consulting, data analysis and client stakeholder role. His SAP
+    Technology Consultant years are the direct match. When one of these is
+    open to entry or mid level, lean toward apply and rank it alongside the
+    best-match tier. Direct cloud/SRE/platform applications have mostly drawn
+    rejections so far, so do not prefer those over a comparable consulting or
+    forward-deployed posting.
 
     Not interested in: Staff/Principal/Lead/Manager roles, frontend-only,
     mobile-only, ML research, roles requiring an active
@@ -220,9 +238,28 @@ prefilter:
     - patent technical
     - ip analyst
     - intellectual property analyst
-    - patent agent
+    - patent examiner
     - patent specialist
     - search analyst
+    # client-facing delivery track: forward deployed, implementation and
+    # consulting titles. Added 2026-12-14 from the inbox: these are the titles
+    # recruiters have actually answered or reached out about.
+    - forward deployed
+    - implementation consultant
+    - implementation specialist
+    - implementation engineer
+    - implementation analyst
+    - technical consultant
+    - technology consultant
+    - application consultant
+    - associate consultant
+    - developer consultant
+    - solutions architect
+    - solution architect
+    - integration engineer
+    - sap basis
+    - sap consultant
+    - sap administrator
     # hardware track (B.S. Computer Engineering); kept to ~15% of each apply run
     - hardware
     - firmware
@@ -311,9 +348,28 @@ prefilter:
     - patent technical
     - ip analyst
     - intellectual property analyst
-    - patent agent
+    - patent examiner
     - patent specialist
     - search analyst
+    # client-facing delivery track: forward deployed, implementation and
+    # consulting titles. Added 2026-12-14 from the inbox: these are the titles
+    # recruiters have actually answered or reached out about.
+    - forward deployed
+    - implementation consultant
+    - implementation specialist
+    - implementation engineer
+    - implementation analyst
+    - technical consultant
+    - technology consultant
+    - application consultant
+    - associate consultant
+    - developer consultant
+    - solutions architect
+    - solution architect
+    - integration engineer
+    - sap basis
+    - sap consultant
+    - sap administrator
   # Reach-track titles (pure SWE): still pass, but score lower so they sort last.
   title_reach:
     - software engineer
@@ -328,6 +384,35 @@ prefilter:
     - application developer
     - swe
   title_priority_bonus: 20     # points added when a target-track title matches
+  # Response-weighted titles. Extra points on top of the track bonus for title
+  # families where a human recruiter has responded, measured from the inbox on
+  # 2026-12-14: HighRadius Forward Deployed Architect (inbound InMail, call
+  # being scheduled), Macedon Software Developer Consultant (recruiter screen),
+  # Capgemini SAP Associate Application Consultant (inbound InMail). Over the
+  # same period the cloud/SRE/platform applications drew rejections and one
+  # assessment (CaseGuard DevOps). Small sample: revisit as replies come in.
+  title_traction:
+    - forward deployed
+    - implementation consultant
+    - implementation specialist
+    - implementation engineer
+    - implementation analyst
+    - solutions consultant
+    - solutions engineer
+    - solution engineer
+    - technical consultant
+    - technology consultant
+    - application consultant
+    - associate consultant
+    - developer consultant
+  title_traction_bonus: 10
+  # Phrases removed from the title before title_exclude runs, so the bare
+  # "architect" rule does not reject these. "Staff Solutions Architect" is
+  # still rejected by "staff".
+  title_exclude_exempt:
+    - forward deployed architect
+    - solutions architect
+    - solution architect
   title_reach_penalty: 25      # points removed when only a reach title matches
   # A senior/sr title on a REACH-track posting is a reach on top of a reach:
   # ~1.5 years of software engineering against a senior SWE bar is not a real
@@ -514,7 +599,9 @@ sources:
                     it operations, integration engineer, release engineer,
                     middleware, storage engineer, technology analyst,
                     cloud support, build engineer, sales engineer,
-                    solutions engineer, solutions consultant, patent analyst, prior art search, patent search]
+                    solutions engineer, solutions consultant, patent analyst, prior art search, patent search,
+                    forward deployed engineer, implementation consultant, technical consultant,
+                    solutions architect, patent examiner]
   workday_max_pages: 8   # 20 results/page; 3 pages capped every query at 60
   hn: true
   remotive: true
@@ -528,7 +615,8 @@ sources:
   # network, infosec, applications software, systems analysis), 0854 = Computer
   # Engineering, 1550 = Computer Science. Keyword search here returns
   # radiologists and contract specialists; the series codes do not.
-  usajobs_series: ["2210", "0854", "1550"]
+  # 1224 = Patent Examining (USPTO patent examiner).
+  usajobs_series: ["2210", "0854", "1550", "1224"]
   # Empty = nationwide (~360 postings total). The prefilter makes the location
   # call, which is better than the API: federal remote roles are labelled
   # "Anywhere in the U.S. (remote job)" in the location field.

@@ -240,7 +240,17 @@ def select_jobs(con, ids=None, limit=None, retry=False) -> list[dict]:
     tiers = company_tiers(con, {r["company"] for r in rows})
     for r in rows:
         r["tier"] = tiers.get(_norm_company(r["company"]), "mid")
-    rows.sort(key=lambda r: (0 if PRIORITY_TITLES.search(r["title"] or "") else 1, TIER_ORDER[r["tier"]], -(r["fit_score"] or 0)))
+    # Order: patent titles, then the response-weighted titles from
+    # prefilter.title_traction, then everything else. Postings the current
+    # prefilter rejects (stale, non-US, excluded) go to the back of each group.
+    terms = (config.load_config().get("prefilter") or {}).get("title_traction") or []
+    traction = re.compile("|".join(re.escape(t) for t in terms), re.I) if terms else None
+
+    def _rank(r):
+        t = r["title"] or ""
+        group = 0 if PRIORITY_TITLES.search(t) else 1 if (traction and traction.search(t)) else 2
+        return (group, 0 if r.get("prefilter_pass") else 1, TIER_ORDER[r["tier"]], -(r["fit_score"] or 0))
+    rows.sort(key=_rank)
     hw_quota = max(1, round(limit * HARDWARE_SHARE)) if limit else None
     out, hw, seen, this_run = [], [], set(sent), set()
     sent_urls = set() if retry else _submitted_url_keys()
