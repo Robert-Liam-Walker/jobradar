@@ -163,7 +163,7 @@ def _judge_batch_cli(profile, jobs, jcfg) -> list[dict]:
     cmd = ["claude", "-p", "--output-format", "json", "--json-schema", json.dumps(VERDICT_SCHEMA),
            "--system-prompt", system_prompt(jcfg), "--model", jcfg["cli_model"], "--effort", jcfg["cli_effort"],
            "--tools", "", "--no-session-persistence"]
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}  # allow nesting inside a Claude Code session
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ANTHROPIC_API_KEY")}  # allow nesting inside a Claude Code session
     # Windows needs the shell to resolve `claude.cmd`; on macOS/Linux shell=True
     # with an argument list runs bare `claude` and silently drops every flag.
     try:
